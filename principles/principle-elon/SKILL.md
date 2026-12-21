@@ -2,10 +2,9 @@
 name: principle-elon
 description: "Engineering principle: Elon Musk's five-step algorithm, in order. Question every requirement, delete parts and steps, simplify, speed up the cycle, automate last. Apply when designing a process or system, when requirements pile up, when something grew heavy or slow, or before optimizing or automating anything."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: engineering
-  upstream: "https://fortune.com/2023/09/13/elon-musk-management-manufacturing-philosophy-the-algorithm/"
+read-only: true
+type: engineering
+upstream: https://fortune.com/2023/09/13/elon-musk-management-manufacturing-philosophy-the-algorithm/
 ---
 
 # Elon's algorithm

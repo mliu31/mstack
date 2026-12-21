@@ -3,9 +3,8 @@ name: prototype
 description: "Throwaway prototype that settles a design or behavior question cheaply: which layout, which interaction, which approach, which timing. Builds variants behind a switcher and recommends one. Use for /prototype, 'mock this up', 'try a few versions', or any fork an experiment can settle."
 argument-hint: "[the decision to make]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/prototype.md"
+read-only: false
+upstream: pstack/skills/poteto-mode/playbooks/prototype.md
 ---
 
 # Prototype

@@ -2,9 +2,8 @@
 name: ketchup
 description: "Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup, 'catch me up', or 'what did I miss'."
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/ketchup/SKILL.md"
+read-only: false
+upstream: pstack/skills/ketchup/SKILL.md
 ---
 
 # Ketchup

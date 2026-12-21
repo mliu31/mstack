@@ -3,9 +3,8 @@ name: swarm
 description: "Fan out N parallel workers on slices of a job or as racers on one brief, collect their results, and return one report. Use for /swarm, 'swarm this', 'fan out', broad coverage (audit every file, test every platform), races, or parallel exploration. Picking the best of several attempts at one artifact is arena. Trying to break a change is interrogate."
 argument-hint: "[the job]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/swarm/SKILL.md"
+read-only: false
+upstream: pstack/skills/swarm/SKILL.md
 ---
 
 # Swarm

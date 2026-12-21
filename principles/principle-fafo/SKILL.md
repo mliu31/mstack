@@ -2,9 +2,8 @@
 name: principle-fafo
 description: "Thinking principle: fuck around and find out. When an experiment can settle a question, run it instead of debating or asking. Apply at any fork with an empirical answer, when deliberation drags, or when tempted to ask the user something a quick test would answer."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: thinking
+read-only: true
+type: thinking
 ---
 
 # Fuck around and find out

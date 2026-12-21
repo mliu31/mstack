@@ -2,9 +2,8 @@
 name: principle-intuition
 description: "Thinking principle: state the gut call first, then check it, and use the gap to calibrate. Trust trained intuition for fast reversible calls and investigate when gut and analysis disagree. Apply when making a judgment call, estimating, choosing between options, or when the user asks what you really think."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: thinking
+read-only: true
+type: thinking
 ---
 
 # Intuition

@@ -3,9 +3,8 @@ name: hill-climb
 description: "Iteratively improve one measurable number against a target: freeze a measurement harness, then one change, one measurement, keep or revert, logged per attempt. Use for /hill-climb, 'make X faster', 'get the score up', 'optimize this metric', or any sustained push on a number."
 argument-hint: "[metric and target]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/hillclimb.md"
+read-only: false
+upstream: pstack/skills/poteto-mode/playbooks/hillclimb.md
 ---
 
 # Hill climb

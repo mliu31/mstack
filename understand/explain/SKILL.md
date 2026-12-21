@@ -2,9 +2,8 @@
 name: explain
 description: "Explain a body of work plainly so a person actually understands it. Runs the `how` and `why` skills and weaves what they find into one clear explanation. Use for /explain, 'teach me this', 'help me really understand X', 'explain this change or subsystem to me'."
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/teach/SKILL.md"
+read-only: false
+upstream: pstack/skills/teach/SKILL.md
 ---
 
 # Explain

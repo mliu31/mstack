@@ -2,9 +2,8 @@
 name: principle-bottlenecks
 description: "Thinking principle: find the one constraint that limits the whole system and work only on it until it moves. Effort anywhere else is waste. Apply when planning, prioritizing, optimizing performance, unblocking a stalled effort, or choosing what to do next."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: thinking
+read-only: true
+type: thinking
 ---
 
 # Bottlenecks

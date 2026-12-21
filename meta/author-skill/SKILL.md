@@ -2,16 +2,15 @@
 name: author-skill
 description: "Creates, edits, renames, or deletes agent skills to Anthropic and OpenAI best practices: frontmatter, triggering descriptions, length, progressive disclosure, validation, and a real test run. Use whenever any SKILL.md or a file beside it is about to change, in mstack or elsewhere, even for a one-line tweak, and for /author-skill, 'make a skill', 'update the X skill'."
 argument-hint: "[skill name] [the change]"
-metadata:
-  read-only: "yes"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/authoring-a-skill.md"
+read-only: true
+upstream: pstack/skills/poteto-mode/playbooks/authoring-a-skill.md
 ---
 
 # Author skill
 
 **You own the skill's behavior. Every line must change what the agent does.**
 
-**Read-only skills need the user's say-so first.** If the skill's frontmatter has `metadata.read-only: "yes"`, stop before any change. Show the user the exact diff and get an explicit yes that names the skill, in this conversation, for this change. A general "go ahead", an approval of a different change, or a standing instruction does not count. Unattended, skip the change and report it. Flipping `read-only` itself counts as a change to a read-only skill.
+**Read-only skills need the user's say-so first.** If the skill's frontmatter has `read-only: true`, stop before any change. Show the user the exact diff and get an explicit yes that names the skill, in this conversation, for this change. A general "go ahead", an approval of a different change, or a standing instruction does not count. Unattended, skip the change and report it. Flipping `read-only` itself counts as a change to a read-only skill.
 
 Edit mstack skills at their source, `~/mstack/<category>/<name>/`, never through a copy. The full checklist with sources is in [references/skill-best-practices.md](references/skill-best-practices.md). Read it when creating a skill, changing frontmatter, or adding scripts or reference files.
 
@@ -26,7 +25,7 @@ Edit mstack skills at their source, `~/mstack/<category>/<name>/`, never through
 - `name`: lowercase letters, digits, and hyphens, at most 64 characters, equal to the folder name, unique across all mstack categories. Make the name say the task, because Codex selects on names alone. Never use "claude" or "anthropic".
 - `description`: third person, at most 1,024 characters, front-loaded with what it does, then when to use it, in the words a user would actually say. Name the near-miss it is not for. All "when to use" text goes here, never in the body. Write `[arg]`, not angle brackets.
 - `disable-model-invocation: true` for workflows the user or **mstack** calls by name, and for anything with side effects. Leave it off only for skills that must trigger on their own (like this one). It also removes the description from context, which saves budget.
-- `metadata.read-only`: `"yes"` or `"no"`, quoted. Every mstack skill has it. Default `"no"`. Use `"yes"` for skills that should rarely change: principles, verbatim third-party skills, and the skills that guard the improvement loop.
+- `read-only`: `true` or `false`, as a flat key after the others. Every mstack skill has it. Default `false`. Use `true` for skills that should rarely change: principles, verbatim third-party skills, and the skills that guard the improvement loop.
 - `argument-hint` when the skill takes input. Add other Claude Code fields only when needed (`allowed-tools`, `context: fork`, `model`, `paths`).
 
 ## 3. Body
@@ -44,7 +43,7 @@ Edit mstack skills at their source, `~/mstack/<category>/<name>/`, never through
 1. Run `~/mstack/install.ps1`. It fails on a missing or mismatched name, a missing description, or a duplicate, and relinks the skills.
 2. Check every bold skill reference in the changed file names a real skill: `ls ~/.claude/skills`.
 3. On a rename, update every reference: `rg -w <old-name> ~/mstack`.
-4. If the skill came from pstack or another source, set `metadata.upstream` in its frontmatter to the source URL (pinned to a commit when there is one) and keep any license file. A new skill or a changed description also gets its row in the README skill table.
+4. If the skill came from pstack or another source, set `upstream` in its frontmatter and keep any license file. A pstack source is its path in `cursor/plugins`, such as `pstack/skills/unslop/SKILL.md`, read at the pinned commit `c6a1d764ee9eb0308ee099e17c04e566c76128b9`. Any other source is a full URL, pinned to a commit when there is one. Separate several sources with commas. A new skill or a changed description also gets its row in the README skill table.
 
 ## 5. Test it for real
 

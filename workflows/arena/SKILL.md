@@ -3,9 +3,8 @@ name: arena
 description: "Run N parallel candidates at the same task, score them against a rubric, pick a base, and graft the strongest parts of the losers into it. Use for /arena, 'arena this', 'throw it in the arena', or when one attempt at a non-trivial artifact would lock in the wrong shape. Settling a yes/no question by experiment is prototype."
 argument-hint: "[the artifact to produce]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/arena/SKILL.md"
+read-only: false
+upstream: pstack/skills/arena/SKILL.md
 ---
 
 # Arena

@@ -2,9 +2,8 @@
 name: technical-writing
 description: "Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/technical-writing/SKILL.md"
+read-only: true
+upstream: pstack/skills/technical-writing/SKILL.md
 ---
 
 # Technical writing

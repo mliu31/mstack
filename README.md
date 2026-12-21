@@ -6,7 +6,7 @@ my agent stack for claude code. it's a fork of [pstack](https://github.com/curso
 
 ## usage
 
-type [`/mstack`](./mstack/SKILL.md) before your task, or just say "mstack, ...". it reads your profile, picks one workflow and the principles the task needs, says which it chose, and runs it.
+type [`/mstack`](./mstack/SKILL.md) before your task, or just say "mstack, ...". it reads your voice, picks one workflow and the principles the task needs, says which it chose, and runs it.
 
 ```
 /mstack the sidebar flickers when i resize the window. repro first, then fix and verify.
@@ -28,6 +28,7 @@ every one also works on its own: `/bug-fix`, `/how`, `/bro`.
 | [hill-climb](./workflows/hill-climb/SKILL.md) | push one number toward a target, one logged change at a time. |
 | [arena](./workflows/arena/SKILL.md) | parallel attempts at one artifact. keeps the best, grafts in the rest. |
 | [swarm](./workflows/swarm/SKILL.md) | parallel workers on slices or a race. one report, gaps never count as passes. |
+| [babysit](./workflows/babysit/SKILL.md) | an open pr or stack to merge-ready: conflicts, review threads, ci. never merges. |
 | [figure-it-out](./workflows/figure-it-out/SKILL.md) | big or ambiguous work nothing else fits. plans its own phases. |
 
 ### skills
@@ -53,7 +54,7 @@ every one also works on its own: `/bug-fix`, `/how`, `/bro`.
 | [`/unslop`](./writing/unslop/SKILL.md)                         | you want ai tells cut from writing.                                   | yes       |
 | [`/technical-writing`](./writing/technical-writing/SKILL.md)   | you're writing docs, prs, or commit messages.                         | yes       |
 | [`/author-skill`](./meta/author-skill/SKILL.md)                | a skill is about to change. triggers on its own.                      | yes       |
-| [`/personalize`](./meta/personalize/SKILL.md)                  | you want your profile rebuilt from how you work.                      |           |
+| [`/personalize`](./meta/personalize/SKILL.md)                  | you want your voice file rebuilt from how you work.                      |           |
 | [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session, or recent ones.       | yes       |
 
 ### principles
@@ -79,7 +80,7 @@ all principles are read-only.
 
 ## yours
 
-`yours/` is gitignored and stays on this machine. it holds `profile.md`, your voice and working style, which [`/personalize`](./meta/personalize/SKILL.md) writes and every run reads, and `feature-maps/<repo>.md`, which [`/prove-it`](./quality/prove-it/SKILL.md) keeps for each app: how to build it, start it, and reach each feature.
+`yours/` is gitignored and stays on this machine. it holds `voice.md`, how you work and how replies should sound, which [`/personalize`](./meta/personalize/SKILL.md) writes and every run reads, and `feature-maps/<repo>.md`, which [`/prove-it`](./quality/prove-it/SKILL.md) keeps for each app: how to build it, start it, and reach each feature.
 
 ## install
 

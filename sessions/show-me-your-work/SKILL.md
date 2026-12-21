@@ -3,9 +3,8 @@ name: show-me-your-work
 description: "Keep a reviewable decision trail for long or unattended work: a TSV log with one row per decision (what, why, evidence, result), audited against the transcript and reviewed by a second model before hand-back. Use for /show-me-your-work, autonomous or multi-phase runs, or work the user reviews after stepping away."
 argument-hint: "[log path]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/show-me-your-work/SKILL.md"
+read-only: false
+upstream: pstack/skills/show-me-your-work/SKILL.md
 ---
 
 # Show me your work

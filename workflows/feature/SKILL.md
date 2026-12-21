@@ -3,9 +3,8 @@ name: feature
 description: "Build new behavior end to end: trace the subsystem, name the data shape, plan the parallel work, delegate, verify on the real app. Use for /feature, 'add X', 'build Y', 'implement Z'."
 argument-hint: "[the feature]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/feature.md"
+read-only: false
+upstream: pstack/skills/poteto-mode/playbooks/feature.md
 ---
 
 # Feature

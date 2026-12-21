@@ -3,8 +3,7 @@ name: code-edit
 description: "Small, well-scoped code change where the what is already known: a rename, a tweak, a one-file edit, a config change. Use for /code-edit or a direct 'change X to Y'. Bigger or unclear work goes to feature, bug-fix, or refactor."
 argument-hint: "[the change]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
+read-only: false
 ---
 
 # Code edit

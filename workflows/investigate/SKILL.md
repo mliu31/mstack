@@ -3,9 +3,8 @@ name: investigate
 description: "Read-only investigation that ends in a cited explanation or a recommendation, never a code change. Use for /investigate, 'look into X', 'what's going on with Y', 'should we use A or B', or 'are we sure?'."
 argument-hint: "[question or area]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/investigation.md"
+read-only: false
+upstream: pstack/skills/poteto-mode/playbooks/investigation.md
 ---
 
 # Investigate

@@ -51,7 +51,7 @@ foreach ($dir in $skills) {
 	$front = $Matches[1]
 	if ($front -notmatch '(?m)^name:\s*(\S+)\s*$') { $problems += "$($dir.Name): no name"; continue }
 	if ($Matches[1] -ne $dir.Name) { $problems += "$($dir.Name): frontmatter name '$($Matches[1])' does not match folder" }
-	if ($front -notmatch '(?m)^  read-only: "(yes|no)"\s*$') { $problems += "$($dir.Name): needs metadata.read-only set to `"yes`" or `"no`"" }
+	if ($front -notmatch '(?m)^read-only: (true|false)\s*$') { $problems += "$($dir.Name): needs read-only: true or false" }
 	if ($front -notmatch '(?m)^description:\s*(.*)$') { $problems += "$($dir.Name): no description"; continue }
 	# An unescaped " inside a "..." description breaks the YAML, and Claude Code then silently drops all frontmatter.
 	$desc = $Matches[1].Trim()

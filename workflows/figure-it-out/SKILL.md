@@ -3,9 +3,8 @@ name: figure-it-out
 description: "Design an auditable plan when no narrower workflow fits: a large migration, an ambitious multi-part change, or work the user reviews after stepping away. Scales rigor to the stakes, runs a hypothesis loop, and keeps a decision log. Use for /figure-it-out or 'figure it out'."
 argument-hint: "[the goal]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/figure-it-out/SKILL.md"
+read-only: false
+upstream: pstack/skills/figure-it-out/SKILL.md
 ---
 
 # Figure it out

@@ -2,10 +2,9 @@
 name: principle-intellectual-minimalism
 description: "Thinking principle: the smallest solution, the fewest layers, the least hidden state. Subtract before you add, make the smallest diff, minimize what a reader must hold in their head. Apply when sizing a change, refactoring, reviewing, writing prompts or skills, or tempted to add an abstraction."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: thinking
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-laziness-protocol/SKILL.md, https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-minimize-reader-load/SKILL.md, https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-subtract-before-you-add/SKILL.md"
+read-only: true
+type: thinking
+upstream: pstack/skills/principle-laziness-protocol/SKILL.md, pstack/skills/principle-minimize-reader-load/SKILL.md, pstack/skills/principle-subtract-before-you-add/SKILL.md
 ---
 
 # Intellectual minimalism

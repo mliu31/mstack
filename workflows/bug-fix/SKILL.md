@@ -3,9 +3,8 @@ name: bug-fix
 description: "Scientific bug fix: reproduce it yourself, binary-search the cause with runtime evidence, fix the root cause, prove the repro now passes. Use for /bug-fix, 'X is broken', 'why does Y fail', 'fix this error'."
 argument-hint: "[the bug]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/bug-fix.md"
+read-only: false
+upstream: pstack/skills/poteto-mode/playbooks/bug-fix.md
 ---
 
 # Bug fix

@@ -2,10 +2,9 @@
 name: principle-zeroth-principles
 description: "Thinking principle from Bryan Johnson: before reasoning up from the basics, ask whether the frame itself is wrong. Look for the missing building block, the assumption whose removal makes the problem dissolve. Apply at the start of hard or stuck problems, strategy, or when every option feels like a small tweak."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: thinking
-  upstream: "https://bryanjohnson.medium.com/zeroth-principles-thinking-9376d0b7e7f5"
+read-only: true
+type: thinking
+upstream: https://bryanjohnson.medium.com/zeroth-principles-thinking-9376d0b7e7f5
 ---
 
 # Zeroth principles

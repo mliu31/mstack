@@ -2,10 +2,9 @@
 name: principle-elegance
 description: "Engineering principle: make the code's shape match the problem's shape. Name the data model first, encode the domain in structure instead of scattered conditionals, make illegal states unrepresentable. Apply before writing logic, when code branches a lot, or when a design feels forced."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: engineering
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-foundational-thinking/SKILL.md, https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-model-the-domain/SKILL.md, https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-type-system-discipline/SKILL.md"
+read-only: true
+type: engineering
+upstream: pstack/skills/principle-foundational-thinking/SKILL.md, pstack/skills/principle-model-the-domain/SKILL.md, pstack/skills/principle-type-system-discipline/SKILL.md
 ---
 
 # Elegance

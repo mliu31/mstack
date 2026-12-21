@@ -2,10 +2,9 @@
 name: principle-correctness
 description: "Engineering principle: verify on the real thing, fix root causes, test behavior not implementation, and attack a failing premise. Apply before declaring anything done, while debugging, when writing or keeping a test, or when two fixes in a row have failed."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: engineering
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-prove-it-works/SKILL.md, https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-fix-root-causes/SKILL.md, https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-test-behavior-not-implementation/SKILL.md, https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/principle-attack-the-premise/SKILL.md"
+read-only: true
+type: engineering
+upstream: pstack/skills/principle-prove-it-works/SKILL.md, pstack/skills/principle-fix-root-causes/SKILL.md, pstack/skills/principle-test-behavior-not-implementation/SKILL.md, pstack/skills/principle-attack-the-premise/SKILL.md
 ---
 
 # Correctness

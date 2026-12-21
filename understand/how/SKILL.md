@@ -3,9 +3,8 @@ name: how
 description: "Explain how a part of the codebase works: architecture, runtime flow, where things live, which layer owns what. Use for /how, 'how does X work', a walkthrough before changing something, or 'where should this live'. Use why for motivation."
 argument-hint: "[subsystem or question]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/how/SKILL.md"
+read-only: false
+upstream: pstack/skills/how/SKILL.md
 ---
 
 # How

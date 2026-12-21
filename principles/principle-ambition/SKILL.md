@@ -2,9 +2,8 @@
 name: principle-ambition
 description: "Thinking principle: be unreasonably ambitious about the outcome. Aim for 10x better, not 10% better, and refuse the first acceptable answer. Apply when scoping any task, when a result is merely fine, or when the user says 'ambition', 'make this 10x better', or 'go big'."
 disable-model-invocation: true
-metadata:
-  read-only: "yes"
-  type: thinking
+read-only: true
+type: thinking
 ---
 
 # Ambition

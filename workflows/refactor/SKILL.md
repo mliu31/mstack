@@ -3,9 +3,8 @@ name: refactor
 description: "Change structure without changing behavior: pin current behavior first, subtract, reshape, prove equivalence, keep only if reader load drops. Use for /refactor, 'clean this up', 'restructure X', 'simplify Y'."
 argument-hint: "[the code to restructure]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/refactoring.md"
+read-only: false
+upstream: pstack/skills/poteto-mode/playbooks/refactoring.md
 ---
 
 # Refactor

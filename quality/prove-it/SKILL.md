@@ -2,8 +2,7 @@
 name: prove-it
 description: "Proves a code change works on the real app: builds and launches it, drives each changed behavior the way a user would, then has a fresh adversary try to break it. Returns PASS, PARTIAL, or FAIL with evidence, and keeps a per-app feature map of how to run and reach everything. Use after any significant code change before calling it done, and for /prove-it, 'test it', 'make sure it works', 'does it actually work'. Not for review without running the app (interrogate) or a one-line config tweak a single command settles."
 argument-hint: "[what changed, or blank for the current diff]"
-metadata:
-  read-only: "no"
+read-only: false
 ---
 
 # Prove it

@@ -3,9 +3,8 @@ name: interrogate
 description: "Adversarial review: parallel adversaries try to break a change or design, and only findings proven by a real run survive. Reports findings, never fixes them. Use for /interrogate, 'adversarial review', 'challenge this', 'stress test this', 'find blind spots', 'tear this apart'. A single-agent check of one change on the real app is prove-it."
 argument-hint: "[scope: a diff, branch, file, or plan]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/interrogate/SKILL.md"
+read-only: false
+upstream: pstack/skills/interrogate/SKILL.md
 ---
 
 # Interrogate

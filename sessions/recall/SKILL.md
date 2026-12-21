@@ -3,9 +3,8 @@ name: recall
 description: "Rebuild the user's recent working context from their Claude Code history, live repo state, and the shared record (issues, PRs, docs), then hand back a tight current-state brief. Use for /recall, 'recall my work on X', 'what have I been working on', 'where did I leave off', before starting or resuming work."
 argument-hint: "[topic] [window, default 7 days]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/recall/SKILL.md"
+read-only: false
+upstream: pstack/skills/recall/SKILL.md
 ---
 
 # Recall

@@ -3,9 +3,8 @@ name: session-pickup
 description: "Resume one specific prior session from its trail without redoing its work: read the transcript and repo state, diff done against planned, name the resume point, route the rest. Use for /session-pickup, 'pick up where that session left off', 'continue the work from yesterday'."
 argument-hint: "[session id, title, or resume-note path]"
 disable-model-invocation: true
-metadata:
-  read-only: "no"
-  upstream: "https://github.com/cursor/plugins/blob/c6a1d764ee9eb0308ee099e17c04e566c76128b9/pstack/skills/poteto-mode/playbooks/session-pickup.md"
+read-only: false
+upstream: pstack/skills/poteto-mode/playbooks/session-pickup.md
 ---
 
 # Session pickup
