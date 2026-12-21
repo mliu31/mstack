@@ -1,0 +1,6 @@
+{
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "relative",
+  "showFrontmatter": true,
+  "promptDelete": false
+}
