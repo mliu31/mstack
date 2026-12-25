@@ -1,13 +1,4 @@
----
-name: feature
-description: "Build new behavior end to end: trace the subsystem, name the data shape, plan the parallel work, delegate, verify on the real app. Use for /feature, 'add X', 'build Y', 'implement Z'."
-argument-hint: "[the feature]"
-disable-model-invocation: true
-read-only: false
-upstream: pstack/skills/poteto-mode/playbooks/feature.md
----
-
-# Feature
+### Feature
 
 **You own the design. Plan, review, verify.** Delegate implementation and stay in the lead.
 
@@ -21,7 +12,7 @@ upstream: pstack/skills/poteto-mode/playbooks/feature.md
 4. Delegate the code to subagents (`Agent`, `subagent_type: "general-purpose"`, `model: "opus"`). Each brief gives the goal, the file paths, the named data shape, and the success check. Parallel writers each get `isolation: "worktree"`. When the code admits several valid shapes (error handling, layering, test structure), have two or three subagents build competing versions in worktrees, then compare the diffs and pick (**principle-fafo**).
 5. Review every diff yourself. You own the subagents' work.
 6. Run **prove-it** on the change. "Inconclusive" or a check on the wrong surface is not a pass. Flag it.
-7. Shape the history as small ordered commits, each one verified before the next, when the user asks you to commit. Open a PR only when asked.
+7. When the user asks you to commit, shape the history as small ordered commits, each one verified before the next. When they ask for a PR, run the Opening a PR playbook.
 
 Coupled work (one feature, one migration) goes to one owner who fans out after the blocking phase. Fan out at the top level only for slices with independent outputs.
 

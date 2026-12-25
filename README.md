@@ -1,43 +1,57 @@
 # mstack
 
-my agent stack for claude code. it's a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://x.com/poteto): her workflows, rewritten to run natively in claude code, plus my own principles and a loop that keeps the skills improving from my real sessions.
+my agent stack for claude code. it's a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://x.com/poteto): her playbooks and routing, rewritten to run natively in claude code, plus my own principles and a loop that keeps the skills improving from my real sessions.
 
 **ambitious ends, minimal means.** aim for the 10x result, then get there with the smallest, most correct change. every skill here pushes one of those two directions.
 
 ## usage
 
-type [`/mstack`](./mstack/SKILL.md) before your task, or just say "mstack, ...". it reads your voice, picks one workflow and the principles the task needs, says which it chose, and runs it.
+type [`/mstack`](./mstack/SKILL.md) before your task, or just say "mstack, ...". it reads your voice, picks one playbook and the principles the task needs, says which it chose, and runs it.
 
 ```
 /mstack the sidebar flickers when i resize the window. repro first, then fix and verify.
 ```
 
-mstack runs one **workflow**, shaped by a few **principles**, and calls **skills** along the way. 
-every one also works on its own: `/bug-fix`, `/how`, `/bro`.
+mstack runs one **playbook**, shaped by a few **principles**, and calls **skills** along the way.
+playbooks are files inside the mstack skill, not skills of their own, so you reach them through `/mstack`. skills also work on their own: `/how`, `/prove-it`, `/bro`.
 
-### workflows
+### playbooks
 
-| workflow | for |
+| playbook | for |
 |---|---|
-| [investigate](./workflows/investigate/SKILL.md) | a read-only question. ends in a cited answer, never a code change. |
-| [code-edit](./workflows/code-edit/SKILL.md) | a small change you've already decided on. |
-| [prototype](./workflows/prototype/SKILL.md) | throwaway variants that settle a design or behavior question. |
-| [feature](./workflows/feature/SKILL.md) | new behavior, built from a named data shape and verified on the real app. |
-| [refactor](./workflows/refactor/SKILL.md) | better structure, same behavior. kept only if it's easier to read. |
-| [bug-fix](./workflows/bug-fix/SKILL.md) | reproduce, find the root cause with evidence, fix, show red then green. |
-| [hill-climb](./workflows/hill-climb/SKILL.md) | push one number toward a target, one logged change at a time. |
-| [arena](./workflows/arena/SKILL.md) | parallel attempts at one artifact. keeps the best, grafts in the rest. |
-| [swarm](./workflows/swarm/SKILL.md) | parallel workers on slices or a race. one report, gaps never count as passes. |
-| [babysit](./workflows/babysit/SKILL.md) | an open pr or stack to merge-ready: conflicts, review threads, ci. never merges. |
-| [figure-it-out](./workflows/figure-it-out/SKILL.md) | big or ambiguous work nothing else fits. plans its own phases. |
+| [investigation](./mstack/playbooks/investigation.md) | a read-only question. ends in a cited answer, never a code change. |
+| [code-edit](./mstack/playbooks/code-edit.md) | a small change you've already decided on. |
+| [bug-fix](./mstack/playbooks/bug-fix.md) | reproduce, find the root cause with evidence, fix, show red then green. |
+| [perf-issue](./mstack/playbooks/perf-issue.md) | one slow thing, fixed once against a measurement. |
+| [hillclimb](./mstack/playbooks/hillclimb.md) | push one number toward a target, one logged change at a time. |
+| [runtime-forensics](./mstack/playbooks/runtime-forensics.md) | a live process spins, leaks, or glitches. ends in a cited diagnosis. |
+| [trace-forensics](./mstack/playbooks/trace-forensics.md) | a profile, heap snapshot, or trace already captured. ends in a cited diagnosis. |
+| [feature](./mstack/playbooks/feature.md) | new behavior, built from a named data shape and verified on the real app. |
+| [refactoring](./mstack/playbooks/refactoring.md) | better structure, same behavior. kept only if it's easier to read. |
+| [prototype](./mstack/playbooks/prototype.md) | throwaway variants that settle a design or behavior question. |
+| [visual-parity](./mstack/playbooks/visual-parity.md) | a migration that must look pixel-identical, checked by image diff. |
+| [eval](./mstack/playbooks/eval.md) | a blinded test of whether a skill or prompt change helps. |
+| [multi-phase-plan](./mstack/playbooks/multi-phase-plan.md) | a change that needs several prs. writes the plan, builds nothing. |
+| [autonomous-run](./mstack/playbooks/autonomous-run.md) | run until a checkable exit condition is met. |
+| [babysit](./mstack/playbooks/babysit.md) | an open pr or stack to merge-ready: conflicts, review threads, ci. never merges. |
+| [opening-a-pr](./mstack/playbooks/opening-a-pr.md) | the pr itself: title, body, ready not draft. only when you ask for one. |
+| [session-pickup](./mstack/playbooks/session-pickup.md) | an earlier session continued, not redone. |
+| [pause-safely](./mstack/playbooks/pause-safely.md) | stop and leave a resume note. |
+
+every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, so your rules reach it.
 
 ### skills
 
 | skill                                                          | use it when                                                           | read-only |
 | -------------------------------------------------------------- | --------------------------------------------------------------------- | --------- |
+| [`/arena`](./workflows/arena/SKILL.md)                         | one attempt would get the shape wrong. parallel attempts, keeps the best, grafts in the rest. |           |
+| [`/swarm`](./workflows/swarm/SKILL.md)                         | you need broad coverage or a race. one report, gaps never count as passes. |           |
+| [`/figure-it-out`](./workflows/figure-it-out/SKILL.md)         | the work is big or ambiguous and no playbook fits. plans its own phases. |           |
 | [`/prove-it`](./quality/prove-it/SKILL.md)                     | you changed code. runs the real app, then an adversary tries to break it. |           |
 | [`/interrogate`](./quality/interrogate/SKILL.md)               | you want adversaries to break a change. proven findings only.         |           |
 | [`/correct`](./quality/correct/SKILL.md)                       | agents keep making the same mistake. makes it impossible.             |           |
+| [`/no-comments`](./quality/no-comments/SKILL.md)               | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |           |
+| [`/typescript-best-practices`](./quality/typescript-best-practices/SKILL.md) | you're touching `.ts` or `.tsx`. loads on its own. | yes       |
 | [`/how`](./understand/how/SKILL.md)                            | you want a walkthrough of how a subsystem works.                      |           |
 | [`/why`](./understand/why/SKILL.md)                            | you want to know why it was built this way, from commits and prs.     |           |
 | [`/explain`](./understand/explain/SKILL.md)                    | you want to really understand something, built up diagram by diagram. |           |
@@ -47,8 +61,6 @@ every one also works on its own: `/bug-fix`, `/how`, `/bro`.
 | [`/reframe`](./prompting/reframe/SKILL.md)                     | you want the expert words for what you're building.                   | yes       |
 | [`/in-your-own-words`](./prompting/in-your-own-words/SKILL.md) | you want your goal played back before work starts.                    | yes       |
 | [`/recall`](./sessions/recall/SKILL.md)                        | you want your recent context on a topic rebuilt.                      |           |
-| [`/session-pickup`](./sessions/session-pickup/SKILL.md)        | you want an earlier session continued, not redone.                    |           |
-| [`/pause-safely`](./sessions/pause-safely/SKILL.md)            | you want to stop and leave a resume note.                             |           |
 | [`/show-me-your-work`](./sessions/show-me-your-work/SKILL.md)  | long or unattended work needs a decision log you can audit.           |           |
 | [`/ketchup`](./sessions/ketchup/SKILL.md)                      | you want what changed since your last message.                        |           |
 | [`/unslop`](./writing/unslop/SKILL.md)                         | you want ai tells cut from writing.                                   | yes       |

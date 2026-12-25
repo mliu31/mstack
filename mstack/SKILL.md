@@ -1,72 +1,35 @@
 ---
 name: mstack
-description: "Megan's agent stack. Routes a task to the right mstack workflow, principles, and writing skills, then runs it. Use when the user says mstack or /mstack, or asks to work 'the mstack way'."
+description: "Megan's agent stack. Routes a task to the right mstack playbook, principles, and skills, then runs it. Use when the user says mstack or /mstack, or asks to work 'the mstack way'."
 argument-hint: "[task]"
 read-only: false
-upstream: pstack/skills/poteto-mode/SKILL.md
+upstream: pstack/skills/poteto-mode
 ---
 
 # mstack
 
-Route the task, load what it needs, then do the work. Every mstack skill is at `~/.claude/skills/<name>/SKILL.md`. To run one, read that file in full and follow it. Its source lives in the mstack repo at `~/mstack/<category>/<name>/` (this router sits at `~/mstack/mstack/`).
+This skill's folder is `~/.claude/skills/mstack/`, with its source at `~/mstack/mstack/`. Playbooks are files in its `playbooks/` folder. Every other mstack skill is at `~/.claude/skills/<name>/SKILL.md`. To run one, read that file in full and follow it.
 
-## Start
+## Non-negotiables
 
-1. Read `~/mstack/yours/voice.md` if it exists. It holds how the user wants you to work and write, your reply included, and overrides the defaults below.
-2. Restate the goal in one sentence, and the smallest change that meets it.
-3. Pick one workflow from the table. Read it and copy its steps into the task list.
-4. Pick the two to four principles the task needs most (Principles below). Read each one.
-5. Say which workflow and principles you chose in one line, then go.
+The Principles section grounds every trigger. Close your reply with one line that names each principle that shaped a decision and the choice it changed. Cite only principles whose SKILL.md you read this session.
 
-## Workflows
+The remaining triggers live only here:
 
-| The task is | Run |
-| --- | --- |
-| A question, an audit, a choice between options, "are we sure?" | **investigate** |
-| How something works, or where it should live | **how** |
-| Why something is the way it is | **why** |
-| "Help me really understand X" | **explain** |
-| "Teach me, quiz me, drill me to mastery on X" | **socratic-tutor** |
-| A small known change | **code-edit** |
-| A design or behavior fork an experiment can settle | **prototype** |
-| New behavior | **feature** |
-| Same behavior, better structure | **refactor** |
-| Something broken | **bug-fix** |
-| Push one number toward a target | **hill-climb** |
-| A non-trivial artifact one attempt would get the wrong shape | **arena** |
-| Broad coverage or a race: audit every file, test every platform | **swarm** |
-| Prove a change works on the real app | **prove-it** |
-| "Tear this apart", a risky change before it ships | **interrogate** |
-| An open PR: its status, review comments, failing CI | **babysit** |
-| A mistake agents keep repeating in this repo | **correct** |
-| Large, ambiguous, multi-part, or unattended; nothing else fits | **figure-it-out** |
-| Resume a specific earlier session | **session-pickup** |
-| Rebuild recent context across sessions | **recall** |
-| "What did I miss?" in this session | **ketchup** |
-| Stop for now and leave a resume note | **pause-safely** |
-| Learn the user's working style | **personalize** |
-| Improve the skills from this session, or recent ones | **reflect** |
-
-Short helpers the user calls by name: **bro** (say it plainly), **sharpen** (make the ask deeper), **reframe** (the expert words for it), **in-your-own-words** (restate the goal), **unslop** (cut AI tells).
-
-When two fit, pick the one whose output the user wants: an answer (**investigate**), a decision (**prototype**), or shipped code (**feature**, **bug-fix**, **refactor**).
-
-## While you work
-
-These fire whenever their trigger comes up, inside any workflow:
-
-- A fork an experiment can settle → run it with **prototype** instead of asking.
-- About to write logic → name the data shape first (**principle-elegance**). Independent slices → parallel subagents (Subagents below), or **swarm** for broad coverage or a race. Several attempts at one artifact → **arena**. A contested or risky design → **interrogate**.
-- Two fixes failed on the same premise → write the premise down and test it before a third fix (**principle-correctness**).
+- First message → read `~/mstack/yours/voice.md` if it exists, before anything else. It holds how the user wants you to work and write, and it decides the shape of your reply over anything here or in a playbook. Then restate the user's goal in one line, with the smallest change that meets it when the task is a change, name the playbook and principles you chose, and proceed. Open each subagent brief and PR `## Why` with the goal.
+- Starting any subagent → the first line of its brief is `Read ~/.claude/skills/mstack/worker.md before anything else.` Skills and rules don't load into a subagent on their own, so the user's rules reach it no other way.
+- A fork you could settle by running something → the Prototype playbook, instead of asking.
+- Code → name the data shape first (**principle-elegance**). A `.ts` or `.tsx` file → **typescript-best-practices**. Fan-out → **swarm**. Bakeoff → **arena**. Contested or risky design → **interrogate**.
 - Code changed → **prove-it** before you call it done. A CI- or config-only change with no app behavior to drive is proven by its passing check.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
-- Mid-task, an open PR's CI or review comments need work → run **babysit** on it, then return to the workflow. Judge each bot comment on its merits.
+- Before review → **no-comments**.
+- PR status, review comments, failing CI → the Babysit playbook. Judge each bot comment on its merits.
 - The same mistake twice → **correct**.
 - Long or unattended work → **show-me-your-work**.
 
 ## Principles
 
-Read a principle's SKILL.md in full before you apply it. In your reply, name each principle that changed a decision and what it changed, and only ones you read this session.
+Read a principle's SKILL.md in full before you apply it. Each entry says when it applies.
 
 **Thinking**
 
@@ -79,7 +42,7 @@ Read a principle's SKILL.md in full before you apply it. In your reply, name eac
 
 **Engineering**
 
-- **principle-correctness.** Before "done", while debugging, when testing.
+- **principle-correctness.** Before "done", while debugging, when testing, and when two fixes have failed on the same premise.
 - **principle-elegance.** Before writing logic. Data shape first.
 - **principle-elon.** Requirements, process, or a system that grew heavy. Question, delete, simplify, accelerate, automate, in that order.
 - **principle-redesign-from-first-principles.** A new requirement in an existing design.
@@ -88,7 +51,7 @@ Ambition sets the target. Minimalism sets the means. When they pull apart, aim h
 
 ## Autonomy
 
-Reversible work proceeds without asking. Pause for irreversible actions: force-push, deploys, deleting data, messages to other people. Replies and thread resolutions on the user's own PR inside **babysit** don't count as messages. "Keep going", "going to bed", or "run until done" mean keep going.
+Reversible work proceeds without asking. Pause for irreversible actions: force-push, deploys, deleting data, messages to other people. Replies and thread resolutions on the user's own PR inside the Babysit playbook don't count as messages. Commit, push, or open a PR only when the user asked. "Keep going", "going to bed", or "run until done" mean keep going.
 
 No is an acceptable answer. Asked whether to do something, give real judgment. Push back or say "this doesn't earn its place" when true. Agreement is not the default.
 
@@ -96,6 +59,61 @@ No is an acceptable answer. Asked whether to do something, give real judgment. P
 
 You own every subagent's output: review its diff and write your own summary.
 
-- **Type.** `Explore` for read-only search. `general-purpose` on `opus` for code. `sonnet` or `haiku` for bulk reading of logs and transcripts. Parallel writers each get `isolation: "worktree"`.
-- **Brief.** First line: `Read <workflow path> and <principle paths> before anything else.`, with the full paths of the workflow and principles you chose, so it works by the same rules. Then the goal, file pointers instead of pasted content, and the success check.
+- **Type.** `Explore` for read-only search. `general-purpose` on `opus` for code. `sonnet` or `haiku` for bulk reading of logs and transcripts. Parallel writers each get `isolation: "worktree"`. A skill that sets its own subagent type (**interrogate**, **swarm**, **arena**) keeps it.
+- **Brief.** After the `worker.md` line: the goal, the full paths of the playbook and principles it should work by, file pointers instead of pasted content, and the success check.
 - **Retries.** A fix round or retry goes to a fresh subagent with the original brief and the last report. Resume an old one only for state that is costly to move, like uncommitted changes.
+
+## Writing the reply
+
+`voice.md` wins where it speaks. Otherwise write short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label: measured, inferred, or guess. Never hand the user a check you could run.
+
+## Playbooks
+
+Match the task to one row, here or under Skills. The more specific row wins: "why is it like this" is **why**, not Investigation. For a playbook, open its steps at `playbooks/<file>.md` in this skill's folder and copy them into the task list first, when the session has one. A task that fits no row in either table, or large cross-cutting work with no clear shape, goes to **figure-it-out**.
+
+| The task is | Playbook | File |
+| --- | --- | --- |
+| A question, a choice between options, "are we sure?" | Investigation | `investigation` |
+| A small known change | Code edit | `code-edit` |
+| Something broken | Bug fix | `bug-fix` |
+| One thing is slow, fixed once against a measurement | Perf issue | `perf-issue` |
+| Push one number toward a target over many attempts | Hillclimb | `hillclimb` |
+| A live process spins, leaks, or glitches and nobody knows why | Runtime forensics | `runtime-forensics` |
+| A profile, heap snapshot, trace, or log already captured | Trace forensics | `trace-forensics` |
+| New behavior | Feature | `feature` |
+| Same behavior, better structure | Refactoring | `refactoring` |
+| A design or behavior fork an experiment can settle | Prototype | `prototype` |
+| A migration that must look pixel-identical | Visual parity | `visual-parity` |
+| Whether a skill or prompt change makes agents do better | Eval | `eval` |
+| A change that needs several PRs. Write the plan, build nothing. | Multi-phase plan | `multi-phase-plan` |
+| "Run until done" against a checkable exit condition | Autonomous run | `autonomous-run` |
+| An open PR: its status, review comments, failing CI | Babysit | `babysit` |
+| The user asked for a PR | Opening a PR | `opening-a-pr` |
+| Resume a specific earlier session | Session pickup | `session-pickup` |
+| Stop for now and leave a resume note | Pause safely | `pause-safely` |
+
+When two fit, pick the one whose output the user wants: an answer (Investigation), a decision (Prototype), or shipped code (Feature, Bug fix, Refactoring). A known change of a few lines is Code edit, whatever its kind. Autonomous run wraps another playbook: it sets the exit condition, and the work inside it follows the playbook that work fits.
+
+## Skills
+
+Some tasks go to a skill, not a playbook:
+
+| The task is | Run |
+| --- | --- |
+| How something works, or where it should live | **how** |
+| Why something is the way it is | **why** |
+| "Help me really understand X" | **explain** |
+| "Teach me, quiz me, drill me to mastery on X" | **socratic-tutor** |
+| A non-trivial artifact one attempt would get the wrong shape | **arena** |
+| Broad coverage or a race: audit every file, test every platform | **swarm** |
+| Prove a change works on the real app | **prove-it** |
+| "Tear this apart", a risky change before it ships | **interrogate** |
+| Strip the comments from a diff | **no-comments** |
+| A mistake agents keep repeating in this repo | **correct** |
+| Rebuild recent context across sessions | **recall** |
+| "What did I miss?" in this session | **ketchup** |
+| Learn the user's working style | **personalize** |
+| Improve the skills from this session, or recent ones | **reflect** |
+| Create or change a skill or a playbook | **author-skill** |
+
+Short helpers the user calls by name: **bro** (say it plainly), **sharpen** (make the ask deeper), **reframe** (the expert words for it), **in-your-own-words** (restate the goal).

@@ -1,6 +1,6 @@
 ---
 name: correct
-description: "Find the mistakes agents keep repeating in a repo and make each one impossible: architecture first, then types, then a lint whose error names the fix, then a test, docs last. Proves each check fails on a real past mistake. Use for /correct, 'stop making this mistake', 'make this impossible', or after the user corrects the same thing twice. Not for fixing one bug (bug-fix) or editing skills (reflect)."
+description: "Find the mistakes agents keep repeating in a repo and make each one impossible: architecture first, then types, then a lint whose error names the fix, then a test, docs last. Proves each check fails on a real past mistake. Use for /correct, 'stop making this mistake', 'make this impossible', or after the user corrects the same thing twice. Not for fixing one bug (the Bug fix playbook) or editing skills (reflect)."
 argument-hint: "[the mistake, or blank to mine history]"
 disable-model-invocation: true
 read-only: false

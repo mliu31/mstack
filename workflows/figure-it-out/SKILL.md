@@ -1,6 +1,6 @@
 ---
 name: figure-it-out
-description: "Design an auditable plan when no narrower workflow fits: a large migration, an ambitious multi-part change, or work the user reviews after stepping away. Scales rigor to the stakes, runs a hypothesis loop, and keeps a decision log. Use for /figure-it-out or 'figure it out'."
+description: "Design an auditable plan when no playbook fits: a large migration, an ambitious multi-part change, or work the user reviews after stepping away. Scales rigor to the stakes, runs a hypothesis loop, and keeps a decision log. Use for /figure-it-out or 'figure it out'."
 argument-hint: "[the goal]"
 disable-model-invocation: true
 read-only: false
@@ -9,7 +9,7 @@ upstream: pstack/skills/figure-it-out/SKILL.md
 
 # Figure it out
 
-When the task matches no workflow, design one. The first deliverable is the workflow itself: phases that scale rigor to the task, run the scientific method, and leave a trail the user can audit after stepping away.
+When the task matches no playbook, design a workflow. The first deliverable is the workflow itself: phases that scale rigor to the task, run the scientific method, and leave a trail the user can audit after stepping away.
 
 Open the task list with these phases.
 

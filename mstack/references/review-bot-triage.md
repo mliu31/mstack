@@ -1,6 +1,6 @@
 # Review bot triage
 
-Read this when **babysit** handles a thread from a review bot: Bugbot, Claude Code Review, Copilot, a security reviewer, or similar. The goal is not to ignore bots. It is to stop treating every comment as a required code change.
+Read this when the Babysit playbook handles a thread from a review bot: Bugbot, Claude Code Review, Copilot, a security reviewer, or similar. The goal is not to ignore bots. It is to stop treating every comment as a required code change.
 
 ## Decision rubric
 

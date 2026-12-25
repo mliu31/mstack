@@ -34,7 +34,7 @@ Edit mstack skills at their source, `~/mstack/<category>/<name>/`, never through
 - Imperative steps. Assume a very smart reader: cut whatever the model already knows. Give one default with an escape hatch, not a menu.
 - Explain the reason only when the rule is confusing without one. No walls of all-caps MUST.
 - Match freedom to fragility: prose for judgment calls, exact commands for fragile or order-critical steps.
-- One name per concept. Refer to other skills by bold name (**bug-fix**) instead of restating them. Reference files go one level deep and say when to read them. Forward slashes in paths.
+- One name per concept. Refer to other skills by bold name (**prove-it**) instead of restating them. Reference files go one level deep and say when to read them. Forward slashes in paths.
 - No README, changelog, or notes on how the skill was made inside the skill folder.
 - Run the text through **unslop**.
 

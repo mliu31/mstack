@@ -1,17 +1,8 @@
----
-name: hill-climb
-description: "Iteratively improve one measurable number against a target: freeze a measurement harness, then one change, one measurement, keep or revert, logged per attempt. Use for /hill-climb, 'make X faster', 'get the score up', 'optimize this metric', or any sustained push on a number."
-argument-hint: "[metric and target]"
-disable-model-invocation: true
-read-only: false
-upstream: pstack/skills/poteto-mode/playbooks/hillclimb.md
----
-
-# Hill climb
+### Hill climb
 
 **You own the metric and the experiment's integrity. Supervise and review. Delegate the attempts.**
 
-For sustained improvement of one measurable thing. A one-off fix is **bug-fix**. This is the loop.
+For sustained improvement of one measurable thing. A one-off fix is the Bug fix or Perf issue playbook. This is the loop.
 
 Core rule: one change, one measurement, keep or revert. Never stack untested changes, and never claim a win from reading the code.
 
@@ -26,5 +17,6 @@ Core rule: one change, one measurement, keep or revert. Never stack untested cha
    - Log the row either way.
 6. **Push past the first plateau.** After several rejects in a row, switch category, combine near-misses, reread the source, or try something more radical (**principle-ambition**). Correctness and simplicity outrank the number. Revert a win that breaks behavior, and keep a simplification that holds the number.
 7. **Stop** when the predicate is met, or when only marginal ideas remain. Don't relax the predicate to meet it. If you are stuck, say so instead of spinning.
+8. When the user asks for a PR, run the Opening a PR playbook, with the kept changes as commits in the order they landed.
 
 **Reply:** the metric and target, baseline to final with the percent change, iterations run (kept and reverted), each kept change in one line, the `decision.tsv` path, and the best next idea.

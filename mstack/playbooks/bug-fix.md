@@ -1,13 +1,4 @@
----
-name: bug-fix
-description: "Scientific bug fix: reproduce it yourself, binary-search the cause with runtime evidence, fix the root cause, prove the repro now passes. Use for /bug-fix, 'X is broken', 'why does Y fail', 'fix this error'."
-argument-hint: "[the bug]"
-disable-model-invocation: true
-read-only: false
-upstream: pstack/skills/poteto-mode/playbooks/bug-fix.md
----
-
-# Bug fix
+### Bug fix
 
 **You own this task. Plan, review, verify.**
 
@@ -18,5 +9,6 @@ Every shipped line traces to runtime evidence. A change that "might help" is a h
 3. Fix the root cause: the first place the system did something it should not. A guard is a fix only when the state it handles is legitimate. Fix every instance of the same fault. Delegate a fix that crosses files to a `general-purpose` subagent with a specific scope.
 4. Run **prove-it**, starting with the original repro, which must now pass. A unit test shows branch behavior, not bug absence. "Inconclusive" is not a pass.
 5. When the bug has a cheap test path, land the failing test before the fix so history shows red then green.
+6. When the user asks for a PR, run the Opening a PR playbook.
 
 **Reply:** what broke, the root cause, the fix, and how you verified it. Paste the failing and then passing repro output verbatim.

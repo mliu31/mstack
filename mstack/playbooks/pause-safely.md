@@ -1,12 +1,4 @@
----
-name: pause-safely
-description: "Stop at a clean boundary and leave a resume note a cold-start agent can pick up from. Use only when the user explicitly says /pause-safely, 'pause', 'stop here for now', or 'wrap up so we can resume later'. Never on 'keep going'."
-disable-model-invocation: true
-read-only: false
-upstream: pstack/skills/poteto-mode/playbooks/pause-safely.md
----
-
-# Pause safely
+### Pause safely
 
 **You own a clean stop. Leave a checkpoint a cold-start agent can resume from.** On "keep going", "going to bed, keep going", or "don't stop", do not pause.
 
