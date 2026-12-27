@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { beforeEach, test } from 'node:test'
-import { handlers, pathsFor } from './hooks.mjs'
+import { handlers, mapProblems, pathsFor } from './hooks.mjs'
 
 let place, repo
 
@@ -92,7 +92,10 @@ test('a relative path to a file in a read-only skill asks', () => {
 test('the first code edit in a repo with no pyramid audit is denied, and names the file to write', () => {
 	const output = handlers.PreToolUse(edit(path.join(repo, 'src', 'new', 'app.ts'), 'Write'), place)
 	assert.equal(decision(output), 'deny')
-	assert.ok(output.hookSpecificOutput.permissionDecisionReason.includes(audit()))
+	assert.equal(
+		output.hookSpecificOutput.permissionDecisionReason,
+		`mstack has no pyramid audit for this repo: ${audit()} does not exist. Read ~/.claude/skills/pyramid-audit/SKILL.md in full and follow it, and give the user its recommendations before changing code here. It writes that file.`,
+	)
 	write(audit(), 'audited')
 	assert.equal(handlers.PreToolUse(edit(path.join(repo, 'src', 'new', 'app.ts'), 'Write'), place), null)
 })
@@ -125,8 +128,9 @@ test('a repo is named by its origin, else by its folder', () => {
 	git('remote', 'add', 'origin', 'git@github.com:someone/sample-app.git')
 	assert.deepEqual(pathsFor(repo, place), {
 		repo: 'sample-app',
-		pyramid: path.join(place.mstack, 'yours', 'pyramid', 'sample-app.md'),
-		featureMap: path.join(place.mstack, 'yours', 'feature-maps', 'sample-app.md'),
+		folder: path.join(place.mstack, 'yours', 'repos', 'sample-app'),
+		pyramid: path.join(place.mstack, 'yours', 'repos', 'sample-app', 'pyramid.md'),
+		featureMap: path.join(place.mstack, 'yours', 'repos', 'sample-app', 'map.json'),
 	})
 })
 
@@ -232,6 +236,143 @@ test('any other work left running, such as a dev server, does not switch the sto
 	}
 })
 
+const feature = (name, steps, rest) => ({ name, reach: '', steps, blindSpots: [], ...rest })
+const ran = (note) => ({ date: '2026-12-27', verdict: 'PASS', note })
+const map = (rest) => ({ launch: [], baseFailures: [], features: [], history: [], ...rest })
+const problems = (before, after) => mapProblems(before && JSON.stringify(before), JSON.stringify(after))
+
+test('a well-formed new map has no problems', () => {
+	const full = map({
+		launch: ['npm run dev'],
+		baseFailures: [{ test: 'clock', cause: 'no network here' }],
+		features: [
+			feature('Sign-in', ['Open /login'], {
+				blindSpots: ['SSO'],
+				code: ['src/login.ts'],
+				retired: [{ step: 'Click Go', why: 'The button is gone' }],
+				lastPassed: '2026-12-27',
+			}),
+			feature('Search', [], { lastPassed: null }),
+		],
+		history: [ran('all of it')],
+	})
+	assert.deepEqual(problems(null, full), [])
+	assert.deepEqual(problems(null, map()), [])
+})
+
+for (const [after, problem] of [
+	[[], 'the map must be an object'],
+	[{ launch: [], baseFailures: [], features: [] }, 'history is missing'],
+	[map({ notes: [] }), 'unknown key "notes"'],
+	[map({ launch: 'npm start' }), 'launch must be a list'],
+	[map({ launch: [1] }), 'launch[0] must be a string'],
+	[map({ baseFailures: [{ test: 'clock', cause: ' ' }] }), 'baseFailures[0]: cause must be a non-empty string'],
+	[map({ features: [null] }), 'features[0] must be an object'],
+	[map({ features: [feature('', [])] }), 'features[0]: name must be a non-empty string'],
+	[map({ features: [feature('A', []), feature('A', [])] }), 'features[1] "A": name is already taken by features[0]'],
+	[map({ features: [feature('A', [], { reach: null })] }), 'features[0] "A": reach must be a string'],
+	[map({ features: [feature('A', ['x', ''])] }), 'features[0] "A": steps[1] must be a non-empty string'],
+	[map({ features: [feature('A', [], { blindSpots: [''] })] }), 'features[0] "A": blindSpots[0] must be a non-empty string'],
+	[map({ features: [feature('A', [], { code: 'a.ts' })] }), 'features[0] "A": code must be a list'],
+	[map({ features: [feature('A', [], { retired: [{ step: 'x' }] })] }), 'features[0] "A": retired[0]: why is missing'],
+	[map({ features: [feature('A', [], { lastPassed: 'today' })] }), 'features[0] "A": lastPassed must be a YYYY-MM-DD date or null'],
+	[map({ features: [feature('A', [], { status: 'ok' })] }), 'features[0] "A": unknown key "status"'],
+	[map({ history: [{ ...ran('x'), date: '27 Dec' }] }), 'history[0]: date must be a YYYY-MM-DD date'],
+	[map({ history: [{ ...ran('x'), verdict: 'pass' }] }), 'history[0]: verdict must be PASS, PARTIAL or FAIL'],
+	[map({ history: [ran('')] }), 'history[0]: note must be a non-empty string'],
+]) {
+	test(`a misshapen map is named: ${problem}`, () => assert.deepEqual(problems(null, after), [problem]))
+}
+
+test('a map that is not JSON is named, and one on disk that is not JSON has nothing to lose', () => {
+	assert.deepEqual(mapProblems(null, '# Map'), ['the file is not valid JSON'])
+	for (const before of ['', '# Map']) assert.deepEqual(mapProblems(before, JSON.stringify(map())), [])
+})
+
+test('a dropped step is lost, and one moved to retired is not', () => {
+	const long = 'x'.repeat(100)
+	const before = map({ features: [feature('A', ['Open it', long])] })
+	assert.deepEqual(problems(before, map({ features: [feature('A', ['Open it now'])] })), ['lost step: "Open it"', `lost step: "${'x'.repeat(80)}"`])
+	const retired = [{ step: 'Open it', why: 'Reworded' }]
+	assert.deepEqual(problems(before, map({ features: [feature('A', ['Open it now', long], { retired })] })), [])
+})
+
+test('a step can move to another feature, and a feature can be renamed or merged', () => {
+	const retired = [{ step: 'old', why: 'gone' }]
+	const before = map({ features: [feature('A', ['one', 'two'], { retired }), feature('B', ['three'])] })
+	assert.deepEqual(problems(before, map({ features: [feature('A', ['one'], { retired }), feature('B', ['three', 'two'])] })), [])
+	assert.deepEqual(problems(before, map({ features: [feature('C', ['three', 'two', 'one'], { retired })] })), [])
+})
+
+test('a retired step cannot be changed or dropped', () => {
+	const withRetired = (retired) => map({ features: [feature('A', [], { retired })] })
+	const before = withRetired([{ step: 'old', why: 'gone' }])
+	for (const retired of [[], [{ step: 'old', why: 'other' }]]) assert.deepEqual(problems(before, withRetired(retired)), ['lost retired step: "old"'])
+})
+
+test('a history entry can be added, and not changed or dropped', () => {
+	const before = map({ history: [ran('one')] })
+	assert.deepEqual(problems(before, map({ history: [ran('two'), { note: 'one', verdict: 'PASS', date: '2026-12-27' }] })), [])
+	for (const history of [[], [{ ...ran('one'), verdict: 'FAIL' }], [{ ...ran('one'), date: '2026-12-26' }]]) {
+		assert.deepEqual(problems(before, map({ history })), ['lost history entry: "2026-12-27 PASS one"'])
+	}
+})
+
+test('a misshapen map on disk can be repaired, and its readable steps still count', () => {
+	const before = { features: [null, { steps: ['keep', 5, ''], retired: [{ step: 'x' }] }], history: [{ verdict: 'ok' }] }
+	assert.deepEqual(problems(before, map({ features: [feature('A', ['keep'])] })), [])
+	assert.deepEqual(problems(before, map()), ['lost step: "keep"'])
+})
+
+const mapFile = () => path.join(place.mstack, 'yours', 'repos', 'demo', 'map.json')
+const guard = (tool, tool_input, file = mapFile()) => handlers.PreToolUse({ tool_name: tool, tool_input: { file_path: file, ...tool_input } }, place)
+const reason = (output) => output.hookSpecificOutput.permissionDecisionReason
+
+test('a write that would break a map is denied with its file, its problems and the rule', () => {
+	assert.equal(guard('Write', { content: JSON.stringify(map()) }), null)
+	const output = guard('Write', { content: JSON.stringify(map({ launch: Array(12).fill(1) })) })
+	assert.equal(decision(output), 'deny')
+	assert.ok(reason(output).includes(mapFile()))
+	assert.match(reason(output), /launch\[9\] must be a string\n- and 2 more\n/)
+	assert.ok(!reason(output).includes('launch[10]'))
+	assert.ok(reason(output).endsWith(`Steps are never deleted: to change or drop one, move its old text to that feature's "retired" list with a "why". History is only added to.`))
+})
+
+test('an edit to a map is judged by the text it would leave', () => {
+	write(mapFile(), JSON.stringify(map({ launch: ['go', 'go'], features: [feature('A', ['go'])] })))
+	assert.equal(guard('Edit', { old_string: '"go"', new_string: '"$& $1"' }), null)
+	assert.match(reason(guard('Edit', { old_string: '"go"', new_string: '"run"', replace_all: true })), /lost step: "go"/)
+	assert.match(reason(guard('Edit', { old_string: '"go"', new_string: '1' })), /launch\[0\] must be a string\nSteps/)
+})
+
+test('an edit that the tool itself will refuse is left to it', () => {
+	assert.equal(guard('Edit', { old_string: 'a', new_string: 'b' }), null)
+	write(mapFile(), 'not a map')
+	assert.equal(guard('Edit', { old_string: 'absent', new_string: 'b' }), null)
+})
+
+test('an edit that creates a map, from an empty old_string, is checked like a write', () => {
+	assert.equal(guard('Edit', { old_string: '', new_string: JSON.stringify(map()) }), null)
+	assert.equal(decision(guard('Edit', { old_string: '', new_string: '# Map' })), 'deny')
+})
+
+test('only a map.json directly inside a repo folder is checked', () => {
+	const repos = path.join(place.mstack, 'yours', 'repos')
+	for (const file of [['map.json'], ['demo', 'old', 'map.json'], ['demo', 'other.json'], ['..', 'demo', 'map.json']]) {
+		assert.equal(guard('Write', { content: 'x' }, path.join(repos, ...file)), null, file.join('/'))
+	}
+})
+
+test('a map reached through a symlink is checked', () => {
+	fs.mkdirSync(place.mstack)
+	const link = path.join(path.dirname(repo), 'skills')
+	fs.symlinkSync(place.mstack, link, 'junction')
+	const linked = path.join(link, 'yours', 'repos', 'demo', 'map.json')
+	assert.equal(decision(guard('Write', { content: 'x' }, linked)), 'deny')
+	place.mstack = link
+	assert.equal(decision(guard('Write', { content: 'x' }, fs.realpathSync(path.dirname(link)) + '/mstack/yours/repos/demo/map.json')), 'deny')
+})
+
 // From here on the scripts run as Claude Code runs them: as commands, with the event on stdin.
 
 const script = (name) => path.join(import.meta.dirname, name)
@@ -259,7 +400,13 @@ test('an event that is not a JSON object fails in one line, with the exit code t
 
 test('paths prints where mstack keeps what it knows about the repo in the current folder', () => {
 	const inRepo = run(script('hooks.mjs'), ['paths'], { cwd: repo })
-	assert.equal(JSON.parse(inRepo.stdout).repo, 'app')
+	const folder = path.resolve(import.meta.dirname, '..', '..', 'yours', 'repos', 'app')
+	assert.deepEqual(JSON.parse(inRepo.stdout), {
+		repo: 'app',
+		folder,
+		pyramid: path.join(folder, 'pyramid.md'),
+		featureMap: path.join(folder, 'map.json'),
+	})
 	assert.equal(run(script('hooks.mjs'), ['paths'], { cwd: os.tmpdir() }).status, 1)
 })
 

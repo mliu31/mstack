@@ -99,29 +99,28 @@ all principles are read-only.
 
 ## yours
 
-`yours/` is gitignored and stays on this machine. it holds `voice.md`, how you work and how replies should sound, which [`/personalize`](./meta/personalize/SKILL.md) writes and every run reads, and `feature-maps/<repo>.md`, which [`/prove-it`](./quality/prove-it/SKILL.md) keeps for each app: how to build it, start it, and reach each feature.
+`yours/` is gitignored and stays on this machine. it holds `voice.md`, how you work and how replies should sound, which [`/personalize`](./meta/personalize/SKILL.md) writes and every run reads, and one folder per repo under `repos/`: the audit [`/pyramid-audit`](./quality/pyramid-audit/SKILL.md) wrote, and the feature map [`/prove-it`](./quality/prove-it/SKILL.md) keeps, with how to start the app and the steps that prove each feature.
 
 ## install
-
-on a mac, linux or windows, from the repo's folder. it needs [node](https://nodejs.org) 22 or newer and git:
 
 ```
 node install.mjs
 ```
 
-links every skill into `~/.claude/skills/`, live. when codex is on the machine, it links the skills into `~/.agents/skills/` too. rerun after adding, renaming, or removing a skill. `node install.mjs --uninstall` undoes it.
+needs [node](https://nodejs.org) 22 or newer and git. it links every skill in this repo into each harness on the machine (claude code, codex), so both read one source of truth. rerun it after adding, renaming or removing a skill. `node install.mjs --uninstall` undoes it.
 
-it also registers hooks in `~/.claude/settings.json`, all running [`hooks.mjs`](./mstack/scripts/hooks.mjs). they hold the rules that used to be prose:
+in claude code it also registers hooks, which hold the rules that used to be prose:
 
-| when | the hook |
-|---|---|
-| a session starts | puts your voice file in context. |
-| a subagent starts | puts `worker.md` in its context. |
-| an edit to a `read-only: true` skill | asks you first, showing the diff. |
-| the first code edit in a repo with no audit | refuses it until `/pyramid-audit` has run. |
-| a turn ends after a code edit | holds it open once until `/prove-it` records a verdict. |
+| when                                        | the hook                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------- |
+| a session starts                            | puts your voice file in context.                                     |
+| a subagent starts                           | puts `worker.md` in its context.                                     |
+| an edit to a `read-only: true` skill        | asks you first, showing the diff.                                    |
+| the first code edit in a repo with no audit | refuses it until `/pyramid-audit` has run.                           |
+| a turn ends after a code edit               | holds it open once until `/prove-it` records a verdict.              |
+| an edit to a feature map                    | refuses one that breaks its shape, loses a step, or changes history. |
 
-and it registers [`update.mjs`](./update.mjs) as a session-start hook there and in `~/.codex/hooks.json`. codex gets no other hook. at the start of each session the hook fetches `origin/main`. if this checkout is on `main` and behind, it fast-forwards and reruns the installer. on another branch, or with local work in the way, it changes nothing and says so in one line. codex asks you to trust the hook once, under settings > hooks.
+one more hook, in both harnesses, pulls `main` when a session starts, if this checkout is on `main` with nothing in the way. codex asks you to trust it once.
 
 ## license
 

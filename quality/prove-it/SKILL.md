@@ -13,7 +13,14 @@ prove-it reports. It doesn't fix. The workflow that called it fixes what failed 
 
 ## 1. Load the feature map
 
-The map is the `featureMap` file that `node ~/.claude/skills/mstack/scripts/hooks.mjs paths` prints when run in the repo. It holds the launch recipe (build, start, ports, how to sign in, using test accounts from the repo's seed files, never secrets), the tests that already fail on this machine without the change and their cause, so no run has to prove that again, and one section per feature: how to reach it, the steps that prove it, known blind spots, and the date it last passed. If there's no map, find the recipe in the README, `package.json`, `Makefile`, or `.claude/launch.json`. Write the map in step 7.
+Run `node ~/.claude/skills/mstack/scripts/hooks.mjs paths` in the repo. `featureMap` is the map, a JSON file, and the scripts that drive the app are in `drives/` under `folder`. The map has four lists:
+
+- `launch`: how to build, start, and sign in, one fact or command each. Use test accounts from the repo's seed files, never secrets.
+- `baseFailures`: each `test` that already fails on this machine without the change, and its `cause`, so no run has to prove that again.
+- `features`: each has a `name`, how to `reach` it, the `steps` that prove it, its `blindSpots`, the `code` files it covers, and the date it `lastPassed`.
+- `history`: one entry per run, with its `date`, `verdict`, and a `note` on what was and wasn't covered.
+
+If there's no map, find the recipe in the README, `package.json`, `Makefile`, or `.claude/launch.json`. Write the map in step 7.
 
 ## 2. Inventory the claims
 
@@ -45,6 +52,6 @@ Record it: `node ~/.claude/skills/mstack/scripts/hooks.mjs verdict PASS`, or `PA
 
 ## 7. Update the map and clean up
 
-Add to the map what you learned: a new feature, a better way to reach one, a blind spot, a test that fails on the untouched base and its cause, today's pass date. Change a recorded step only when it failed or was missing, and never delete one. Stop the servers you started.
+Add to the map what you learned: a new feature, a better way to reach one, a blind spot, a test that fails on the untouched base and its cause, today's date in `lastPassed`, and one `history` entry for this run. Make the change with Edit or Write: a hook refuses one that breaks the map's shape, loses a step, or changes history. Change a step only when it failed, by moving its old text to the feature's `retired` list with a `why`. Keep a script that drives the app in `drives/`. Stop the servers you started.
 
 **Reply:** the verdict first, then a table of claim, check, evidence (command and output, or screenshot path), and result. Then the root cause of each failure, what the adversary tried that held, what wasn't covered, and any map change.
