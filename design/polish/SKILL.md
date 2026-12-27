@@ -76,5 +76,3 @@ Then write in short plain words:
 - one line on what the critic caught.
 
 If the user decided something new about how something looks or is worded, add it to the settled decisions in the project's `CLAUDE.md`. If the project has no such list, offer to start one.
-
-Don't commit unless the user asks.

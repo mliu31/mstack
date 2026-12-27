@@ -2,7 +2,7 @@
 
 Researched 2026-12-20 from the live pages. Each rule cites its source with a short key from the table below.
 
-Contents: 1 Naming, 2 Description, 3 Other frontmatter, 4 Length limits, 5 Conciseness, 6 Degrees of freedom, 7 Progressive disclosure, 8 Scripts, 9 Testing, 10 Anti-patterns, 11 Anthropic vs OpenAI.
+Contents: 1 Naming, 2 Description, 3 Other frontmatter, 4 Length limits, 5 Conciseness, 6 Degrees of freedom, 7 Progressive disclosure, 8 Scripts, 9 Testing, 10 Untrusted skills, 11 Anthropic vs OpenAI.
 
 ## Sources
 | Key | URL |
@@ -24,18 +24,15 @@ Contents: 1 Naming, 2 Description, 3 Other frontmatter, 4 Length limits, 5 Conci
 - [ ] Naming style:
   - Anthropic suggests the gerund form (`processing-pdfs`) and accepts noun phrases (`pdf-processing`) or action forms (`process-pdfs`). Avoid vague names like `helper`, `utils` or `tools`, generic names like `data` or `files`, and mixed patterns within one collection. [A-BP]
   - OpenAI prefers short verb-led names and namespacing by tool when it helps, e.g. `gh-address-comments`. [O-SC]
-- [ ] **Codex picks skills by name.** Since Codex CLI 0.176.0 the initial list shows only names and locations, not descriptions. If the task only appears in the description, Codex won't match it. Rename vague names, e.g. `release` to `write-release-notes`. [O-DOC] In Claude Code the name is also the `/slash-command`, and it defaults to the directory name. [CC]
+- [ ] **Codex picks skills by name.** Since Codex CLI 0.176.0 the initial list shows only names and locations, not descriptions (`omit_skill_descriptions`). If the task only appears in the description, Codex won't match it. Rename vague names, e.g. `release` to `write-release-notes`. [O-DOC] In Claude Code the name is also the `/slash-command`, and it defaults to the directory name. [CC]
 
 ## 2. Description (triggering)
 - [ ] Non-empty, at most 1,024 characters, no XML tags or angle brackets. [A-BP; SPEC; O-SC quick_validate rejects `<` `>`] Claude Code shows `<` and `>` as `&lt;` and `&gt;`, so write `[branch]` instead of `<branch>`. [CC]
 - [ ] Say **what it does AND when to use it**, with specific key terms and file types users actually say. [A-BP; SPEC; A-OV]
-- [ ] Write it in **third person**, e.g. "Processes Excel files...". Do not write "I can help..." or "You can use...". The description is injected into the system prompt, and a mixed point of view hurts discovery. [A-BP]
-- [ ] Put **all "when to use" information in the description, not the body.** The body only loads after the skill triggers, so a "When to use" section in it does nothing. [A-SC; O-SC]
 - [ ] Put the key use case first. The Claude Code listing truncates `description` plus `when_to_use` at 1,536 characters combined. When many skills are installed, the least-used skills lose their descriptions first. The listing budget is about 1% of the context window. [CC]
 - [ ] Anthropic says Claude tends to **undertrigger**, so make descriptions a little "pushy". Name adjacent contexts, e.g. "use whenever the user mentions dashboards... even if they don't say 'dashboard'". [A-SC]
-- [ ] OpenAI: keep it concise, and say when to use the skill **and when to skip it**. [O-DOC] The Jane Street skill does this with "Not for one-off 'explain X' questions".
+- [ ] OpenAI: keep it concise, and say when to use the skill **and when to skip it**. [O-DOC] E.g. "Not for one-off 'explain X' questions".
 - [ ] Simple one-step requests may not trigger any skill, because Claude only consults skills for tasks it cannot easily do alone. Test with substantive prompts. [A-SC]
-- [ ] Bad: "Helps with documents", "Processes data". [A-BP; SPEC]
 
 ## 3. Other frontmatter
 **Portable fields** (SPEC): `name`, `description`, `license`, `compatibility` (at most 500 characters, rarely needed), `metadata` (string to string map), and `allowed-tools` (experimental, space-separated).
@@ -66,21 +63,16 @@ Contents: 1 Naming, 2 Description, 3 Other frontmatter, 4 Length limits, 5 Conci
   - `dependencies.tools` (MCP only for now)
 
 ## 4. Length limits / budget
-- [ ] **SKILL.md body under 500 lines.** Split into files as you approach that. [A-BP; CC; SPEC; A-SC]
 - [ ] Body under about 5k tokens. [A-OV; SPEC] OpenAI's skill-creator says under 5k *words*. [O-SC]
 - [ ] Metadata is about 100 tokens (about 100 words) per skill and is always loaded. [A-OV; SPEC; A-SC; O-SC]
 - [ ] Once loaded, a Claude Code skill stays in context for the whole session, so every line costs tokens on every turn. Claude Code never re-reads the file. After compaction, only the **first 5,000 tokens** of each recently invoked skill are re-attached, within 25k total. **Put the most important instructions at the top.** [CC]
 - [ ] In Codex the skill list uses up to 2% of context, or 8,000 characters if the window size is unknown. `skills.max_context_tokens` raises it up to 10k. Descriptions get shortened first, then whole skills are dropped. [O-DOC]
 
 ## 5. Conciseness and content
-- [ ] Assume the model is already very smart. For each paragraph, ask whether it justifies its token cost. [A-BP; O-SC, almost the same wording]
-- [ ] Use one term per concept throughout. [A-BP]
 - [ ] No time-sensitive statements like "before Aug 2025 use...". Put legacy details in a collapsible "Old patterns" section. [A-BP]
-- [ ] Give one default with an escape hatch rather than a menu of options. [A-BP]
-- [ ] Write in imperative form. [A-SC; O-SC] Claude Code says to state what to do, as you would in CLAUDE.md. [CC]
+- [ ] Give steps explicit inputs and outputs. [O-DOC; O-SC]
 - [ ] **The two creators disagree on emphasis.** Anthropic's skill-creator says to explain *why* instead of heavy-handed ALWAYS/NEVER, and treats all-caps MUSTs as a yellow flag. [A-SC] The A-BP iteration example does suggest stronger wording ("MUST filter") when a rule keeps being missed. [A-BP]
 - [ ] Use concrete examples, i.e. input/output pairs, when output style matters. Use strict templates for strict formats and flexible templates otherwise. [A-BP; A-SC]
-- [ ] Do not add README, CHANGELOG, INSTALLATION_GUIDE or QUICK_REFERENCE files. Leave out notes on how the skill was made or tested. [O-SC]
 - [ ] Each piece of information lives in SKILL.md or in a reference file, never both. [O-SC]
 - [ ] Nothing in the skill should surprise the user if its intent were described: no malware, no hidden behavior. [A-SC]
 
@@ -88,7 +80,6 @@ Contents: 1 Naming, 2 Description, 3 Other frontmatter, 4 Length limits, 5 Conci
 - **High** (prose heuristics): many valid approaches, context-dependent. Example: code review.
 - **Medium** (pseudocode or parameterized scripts): a preferred pattern with some allowed variation.
 - **Low** (exact script, "do not modify the command"): fragile, consistency-critical or order-critical work. Example: DB migrations.
-- The metaphor both use: a narrow bridge with cliffs needs guardrails; an open field needs only direction. [A-BP; O-SC]
 
 ## 7. Progressive disclosure and layout
 ```
@@ -100,12 +91,8 @@ skill-name/
   agents/openai.yaml   # OpenAI only
 ```
 [SPEC; A-SC; O-SC; O-DOC]
-- [ ] References go **one level deep** from SKILL.md. When files are nested, Claude may only `head -100` them and miss content. [A-BP; SPEC]
 - [ ] Reference files over 100 lines get a table of contents at the top. [A-BP] The Anthropic skill-creator says over 300 lines. [A-SC] For files over 10k words, put grep patterns in SKILL.md. [O-SC; A-BP shows the grep pattern]
 - [ ] Organize by domain or variant, e.g. `references/aws.md`, `gcp.md`, `azure.md`, so only the relevant file loads. [A-BP; A-SC]
-- [ ] Say *when* to read each file, e.g. "For tracked changes, see REDLINING.md". [A-BP; CC; A-SC]
-- [ ] Use descriptive filenames like `form_validation_rules.md`, not `doc2.md`. [A-BP]
-- [ ] Use forward slashes only, never `scripts\x.py`. [A-BP]
 - [ ] Use relative paths from the skill root. [SPEC] In Claude Code, use `${CLAUDE_SKILL_DIR}` for stable paths. [CC]
 
 ## 8. Scripts
@@ -118,7 +105,6 @@ skill-name/
 - [ ] Never assume packages are installed. State the install command. [A-BP] The Claude API has no network and no installs. In Claude Code, install locally only, never globally. [A-OV]
 - [ ] Call MCP tools by their fully qualified names, `Server:tool`. [A-BP]
 - [ ] Actually run every script you add before shipping. [O-SC]
-- [ ] If a rule must hold every time, move it from the skill into a **hook**. Skills are followed with judgment; hooks are enforced. [CC]
 
 ## 9. Testing / evals
 - [ ] **Build evals before writing lots of documentation.** First run the task with no skill and record failures. Write about 3 scenarios, measure the baseline, write the minimum needed, then iterate. [A-BP]
@@ -134,35 +120,12 @@ skill-name/
 - [ ] Validate structure with `skills-ref validate ./my-skill` [SPEC] or OpenAI's `scripts/quick_validate.py`. [O-SC]
 - [ ] Read the transcripts, not just the final outputs, and remove whatever makes the model waste effort. Generalize from feedback instead of overfitting to the test cases. [A-SC]
 
-## 10. Anti-patterns (consolidated)
-- Vague names or descriptions; first- or second-person descriptions. [A-BP]
-- A "When to use" section in the body instead of in the description. [A-SC; O-SC]
-- Explaining things the model already knows. [A-BP; O-SC]
-- Nested reference chains; long reference files without a table of contents. [A-BP]
-- Windows backslash paths. [A-BP]
-- Too many options and no default. [A-BP]
-- Time-sensitive information; inconsistent terminology. [A-BP]
-- Magic constants; scripts that punt errors to the model. [A-BP]
-- Assuming tools are installed; unqualified MCP tool names. [A-BP]
-- Auxiliary docs (README, CHANGELOG) inside the skill; content duplicated between SKILL.md and references. [O-SC]
-- All-caps MUST/NEVER walls with no reasoning; overfitting to the eval examples. [A-SC]
-- Auto-invocable skills with side effects. Use `disable-model-invocation: true` [CC] or `allow_implicit_invocation: false`. [O-DOC]
-- Important rules buried at the bottom, where they get lost after compaction. [CC]
-- Using skills from untrusted sources without auditing them, or skills that fetch external URLs, which risks injection. [A-OV]
+## 10. Untrusted skills
+- [ ] Audit a skill from an untrusted source before using it. A skill that fetches external URLs risks injection. [A-OV]
 
 ## 11. Where Anthropic and OpenAI differ
 | Topic | Anthropic | OpenAI |
 |---|---|---|
-| What triggers selection | `name` plus `description` are in the system prompt. Description is the main mechanism. [A-OV, A-SC] | Since Codex CLI 0.176.0, only names and locations by default (`omit_skill_descriptions`). **The name must carry the task.** [O-DOC] |
 | Explicit invocation | `/skill-name`; `disable-model-invocation: true` [CC] | `$skill-name` (Codex), `@skill` (ChatGPT), `/skills`; `policy.allow_implicit_invocation: false` [O-DOC] |
-| Extra metadata | More frontmatter keys in Claude Code (`when_to_use`, `allowed-tools`, `context`, `hooks`, `paths`, `model`, ...) [CC] | Separate `agents/openai.yaml` for UI, policy and deps. Frontmatter kept to name and description. [O-SC] |
-| Reserved words | `anthropic`, `claude` banned in `name` [A-BP] | None stated |
-| Body size | Under 500 lines, about 5k tokens [A-BP, A-OV] | Under 5k words [O-SC]; spec's 500 lines [SPEC] |
-| Listing budget | About 1% of context; 1,536-character cap per entry [CC] | 2% of context, or 8,000 characters; up to 10k tokens configurable [O-DOC] |
 | Locations | `~/.claude/skills`, `.claude/skills`, plugins, enterprise [CC] | `$HOME/.agents/skills`, `.agents/skills` (cwd up to repo root), `/etc/codex/skills`, system [O-DOC] |
-| Naming style | Gerund preferred [A-BP] | Short verb-led; tool namespacing [O-SC] |
-| Description tone | Third person, a bit "pushy" because Claude undertriggers [A-BP, A-SC] | Concise; include when *not* to use [O-DOC] |
-| Writing style | Explain why; avoid all-caps MUSTs [A-SC] | Imperative steps with explicit inputs and outputs [O-DOC, O-SC] |
-| Evals | Detailed eval, benchmark and trigger-optimization tooling [A-SC, A-BP, CC] | Lighter: test positive and near-negative prompts, run `quick_validate.py`, iterate on real use [O-DOC, O-SC] |
-| Extra files | Not prohibited | No README or CHANGELOG etc. inside the skill [O-SC] |
 | Same-name skills | Precedence: enterprise > personal > project [CC] | Not merged; both may appear [O-DOC] |

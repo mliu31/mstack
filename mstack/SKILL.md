@@ -23,6 +23,7 @@ Close your reply with one line that names each principle that shaped a decision 
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before review → **no-comments**.
 - PR status, review comments, failing CI → the Babysit playbook. Judge each bot comment on its merits.
+- Before handing work back → find the objections the user would raise first, then the ones a 10x engineer and a ruthless designer would, and settle each one. For anything bigger than Code edit, get them from fresh critics with the Adversarial review playbook, not from your own guess.
 - The same mistake twice → **correct**.
 - Long or unattended work → **show-me-your-work**.
 

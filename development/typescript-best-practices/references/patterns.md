@@ -1,12 +1,8 @@
 # TypeScript patterns
 
-Code examples for each rule in `SKILL.md`. The principles behind them are in **principle-elegance**.
-
 Contents: Branded types, Discriminated unions, Constructive modeling, Simplest total type, `unknown` over `any`, Schemas before hand-rolled guards, No `as` casts, Narrowing hierarchy, Type guards, Exhaustiveness, `satisfies` over `as`, Boundary validation, Schema-derived types, Object args.
 
 ## Branded types
-
-Brand primitives so they can't be mixed up. Validate once at the boundary. Downstream code trusts the type.
 
 ```ts
 type AgentId = string & { readonly __brand: "AgentId" };
@@ -115,7 +111,7 @@ Weakening the result to `Session | undefined` is the other total signature.
 
 ## `unknown` over `any`
 
-External data is always `unknown`. Narrow before use.
+Narrow before use.
 
 ```ts
 // Don't
@@ -212,19 +208,13 @@ function area(s: Shape): number {
 
 ## Type guards
 
-A guard must actually verify the claim. A lying guard is worse than `as`.
-
 ```ts
 function isCircle(s: Shape): s is Shape & { kind: "circle" } {
   return s.kind === "circle";
 }
 ```
 
-Prefer discriminant narrowing when possible.
-
 ## Exhaustiveness
-
-In default arms, assign the discriminant to a `never`-typed local.
 
 ```ts
 // Value-returning switch
@@ -262,8 +252,6 @@ Return-style in value-returning switches, void-style in statement switches.
 
 ## `satisfies` over `as`
 
-`satisfies` validates without widening literal types.
-
 ```ts
 // Don't. Widens, loses literal types.
 const config = { theme: "dark", cols: 3 } as Config;
@@ -274,8 +262,6 @@ const config = { theme: "dark", cols: 3 } satisfies Config;
 ```
 
 ## Boundary validation
-
-Validate once where data crosses in. Trust types inside.
 
 - **Wire formats** (proto, JSON-RPC): parse with `ignoreUnknownFields` so forward-compatible changes don't break old clients.
 - **Persisted JSON:** versioned blob with a try/catch around the parse.
@@ -301,8 +287,6 @@ function renderChecks(s: Pick<ChecksMessage, "totalCount" | "checks">) {
   /* ... */
 }
 ```
-
-Reach for `Pick`, `Omit`, `Parameters`, `ReturnType`, `Awaited`, `typeof` before writing a new interface.
 
 ## Object args
 

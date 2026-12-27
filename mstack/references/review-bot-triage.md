@@ -6,7 +6,7 @@ The goal is not to ignore bots. It is to stop treating every comment as a requir
 
 Classify each thread before acting:
 
-- `fix`: a plausible correctness, security, privacy, data loss, auth, billing, migration, idempotency, race, or shipped-behavior issue. Fix it in the lowest PR that owns the code, reply with the commit SHA, and resolve the thread.
+- `fix`: a plausible correctness, migration, idempotency, race, or shipped-behavior issue that touches none of security, privacy, data, auth, or billing. Fix it in the lowest PR that owns the code, reply with the commit SHA, and resolve the thread.
 - `dismiss`: a known low-risk noisy pattern (below), and the current code proves no change is needed. Reply with the disproof and resolve the thread.
 - `ask`: novel, high-severity, security, privacy, or data related, or ambiguous. Ask the user instead of guessing.
 

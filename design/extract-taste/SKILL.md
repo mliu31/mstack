@@ -78,7 +78,7 @@ wide. Named by kind then content (`Button · primary, hover and press`). No piec
 each drawn object (a device, a product) and each headline appears once on the whole canvas, so
 every piece adds something; the type scale uses its own copy.
 
-**Always these three reference cards first**, made to be looked at, not read like a table:
+**Always these three reference cards first**, made to be looked at, not read like a table. A still with no lettering has only the Palette:
 
 - **`Palette · …`**: one strip of every colour the source really uses, each band as wide as its
   share of the page; below it, each colour's hex, role and where it appears.
@@ -119,8 +119,8 @@ same medium, built only from the values and rules, ≤ 640 wide. A site → a se
 state, a dialog. A cover → a ticket, a tote, a gig poster. A photo → another scene in its light.
 
 A website: Palette, Fonts, Type scale, Signature, Button, two or three other elements, Motion if
-it moves beyond its states, Application. An image: Palette, Fonts if it has lettering, Type scale
-if more than one style, Signature, two or three of its marks, Application: 6–9 pieces. Light and
+it moves beyond its states, Application. An image: Palette, Fonts and Type scale if it has
+lettering, Signature, two or three of its marks, Application: 6–9 pieces. Light and
 dark modes, or a page that switches to dark bands: the palette shows both, and at least one
 element sits on the dark ground the way the source sets it.
 
@@ -171,7 +171,8 @@ Layout and a Signature up to 960; the same large line in two pieces; picture fil
 source, the source used outside its Source piece, or a source without its `.gitignore`; duplicate
 ids; unloaded fonts; motion without reduced-motion; missing focus styles; console errors. It warns
 on remote files, cut-off pieces, text touching the frame, a missing ground and flat grey boxes
-where a picture should be. Fix them all.
+where a picture should be. Fix them all. The one exception: for a still with no lettering, leave
+the missing Fonts and Type scale lines standing and say so in the reply.
 
 It then shoots every piece alone at 1:1. Put each shot beside the same part of the source and
 fix the first difference you see, then the next, in this order: size and weight of the largest
