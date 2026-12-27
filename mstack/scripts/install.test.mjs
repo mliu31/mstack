@@ -4,8 +4,11 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { beforeEach, test } from 'node:test'
-import { findProblems, findSkills, hookCommand, install, isInside, rulesText, uninstall } from './install.mjs'
+import { findProblems, findSkills, hookCommand, install, isInside, rulesText, uninstall } from '../../install.mjs'
 
+const REPO = path.resolve(import.meta.dirname, '../..')
+const UPDATE = 'mstack/scripts/update.mjs'
+const HOME_CHECKOUT = ['~', 'mstack'].join('/')
 const OLD_HOOK = '[ ! -f /old/mstack/hook ] || bash /old/mstack/hook # mstack-update'
 
 let place, claudeSkills, codexSkills, claudeHooks, codexHooks, rulesFile, warnings
@@ -115,6 +118,15 @@ test('replaces the hook the old installer registered and keeps its neighbours', 
 	assert.deepEqual(sessionHooks(codexHooks), [updateHook()])
 })
 
+test('moves the update hook an earlier install registered at the top of the repo to its new path', () => {
+	const old = { matcher: 'startup|resume', hooks: [{ type: 'command', command: hookCommand(place, 'update.mjs'), timeout: 30 }] }
+	for (const file of [claudeHooks, codexHooks]) write(file, JSON.stringify({ hooks: { SessionStart: [old] } }))
+	install(place)
+	const moved = { type: 'command', command: hookCommand(place, UPDATE), timeout: 30 }
+	assert.deepEqual(sessionHooks(claudeHooks), [moved, rulesHook()])
+	assert.deepEqual(sessionHooks(codexHooks), [moved])
+})
+
 test('registers the rule hooks for Claude Code only, each on its event and matcher', () => {
 	install(place)
 	const edits = 'Edit|Write|NotebookEdit'
@@ -151,9 +163,9 @@ test("keeps the user's own hooks that mention mstack", () => {
 })
 
 test("this repo's own skills have no problems", () => {
-	const skills = findSkills(import.meta.dirname)
+	const skills = findSkills(REPO)
 	assert.notEqual(skills.length, 0)
-	assert.deepEqual(findProblems(skills, import.meta.dirname), [])
+	assert.deepEqual(findProblems(skills, REPO), [])
 })
 
 for (const [what, text] of [
@@ -176,7 +188,7 @@ for (const [what, front, expected] of [
 	['no description', 'name: alpha\nread-only: false', /no description/],
 	['no read-only key', 'name: alpha\ndescription: x', /needs read-only/],
 	['an unescaped double quote', 'name: alpha\ndescription: "a "b" c"\nread-only: false', /unescaped double quote/],
-	['a hardcoded ~/mstack', `${goodFront('alpha')}\nsource: ~/mstack/x`, /hardcodes ~\/mstack/],
+	[`a hardcoded ${HOME_CHECKOUT}`, `${goodFront('alpha')}\nsource: ${HOME_CHECKOUT}/x`, /hardcodes ~\/mstack/],
 	['a description over the limit', `name: alpha\ndescription: ${'x'.repeat(1025)}\nread-only: false`, /description is 1025 characters/],
 	['an angle bracket in its description', 'name: alpha\ndescription: Takes <arg>.\nread-only: false', /angle bracket/],
 	['a description in a folded block', 'name: alpha\ndescription: >\n  x\nread-only: false', /^WARNING: alpha: description must be on one line$/m],
@@ -409,7 +421,7 @@ test('Windows: paths in the rules and the hook', () => {
 	const windows = { repo: 'C:\\Users\\me\\my code\\mstack', platform: 'win32' }
 	assert.match(rulesText(windows), /`C:\\Users\\me\\my code\\mstack\\<category>\\<name>\\`/)
 	assert.match(rulesText(windows), /`node C:\\Users\\me\\my code\\mstack\\install\.mjs`/)
-	assert.equal(hookCommand(windows), 'node "C:/Users/me/my code/mstack/update.mjs" # mstack-update')
+	assert.equal(hookCommand(windows), 'node "C:/Users/me/my code/mstack/mstack/scripts/update.mjs" # mstack-update')
 	assert.equal(hookCommand(windows, 'mstack/scripts/hooks.mjs'), 'node "C:/Users/me/my code/mstack/mstack/scripts/hooks.mjs" # mstack-update')
 })
 
@@ -437,8 +449,8 @@ const run = (script, args = [], env = {}) =>
 	spawnSync(process.execPath, [path.join(place.repo, script), ...args], { encoding: 'utf8', env: { ...environment(), ...env } })
 
 function publishRepo() {
-	for (const file of ['install.mjs', 'update.mjs', 'mstack/scripts/hooks.mjs']) {
-		write(path.join(place.repo, file), fs.readFileSync(path.join(import.meta.dirname, file), 'utf8'))
+	for (const file of ['install.mjs', UPDATE, 'mstack/scripts/hooks.mjs']) {
+		write(path.join(place.repo, file), fs.readFileSync(path.join(REPO, file), 'utf8'))
 	}
 	write(path.join(place.home, 'gitconfig'), '[user]\n\tname = t\n\temail = t@example.com\n')
 	const origin = `${place.repo}-origin`
@@ -460,7 +472,7 @@ function publishRepo() {
 }
 
 function assertUpdatePrints(expected) {
-	const { status, stdout, stderr } = run('update.mjs')
+	const { status, stdout, stderr } = run(UPDATE)
 	assert.deepEqual({ status, stdout, stderr }, { status: 0, stdout: expected, stderr: '' })
 }
 
