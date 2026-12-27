@@ -3,7 +3,7 @@ name: reflect
 description: "Mines this conversation for corrections, friction, and lessons, then proposes concrete edits to mstack skills and applies the approved ones through author-skill. Widens to every session since the last wide run only when asked, such as 'look at recent sessions too'. Use for /reflect, 'reflect', 'what should we change in our skills'. Changes to the user's working style go to personalize."
 argument-hint: "[recent] [--upstream]"
 disable-model-invocation: true
-read-only: true
+read-only: false
 upstream: pstack/skills/reflect/SKILL.md
 ---
 

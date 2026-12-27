@@ -1,12 +1,12 @@
 # Review bot triage
 
-Read this when the Babysit playbook handles a thread from a review bot: Bugbot, Claude Code Review, Copilot, a security reviewer, or similar. The goal is not to ignore bots. It is to stop treating every comment as a required code change.
+The goal is not to ignore bots. It is to stop treating every comment as a required code change.
 
 ## Decision rubric
 
 Classify each thread before acting:
 
-- `fix`: a plausible correctness, security, privacy, data loss, auth, billing, migration, idempotency, race, or shipped-behavior issue. Fix it in the lowest PR that owns the code, reply with the commit SHA, and resolve the thread.
+- `fix`: a plausible correctness, migration, idempotency, race, or shipped-behavior issue that touches none of security, privacy, data, auth, or billing. Fix it in the lowest PR that owns the code, reply with the commit SHA, and resolve the thread.
 - `dismiss`: a known low-risk noisy pattern (below), and the current code proves no change is needed. Reply with the disproof and resolve the thread.
 - `ask`: novel, high-severity, security, privacy, or data related, or ambiguous. Ask the user instead of guessing.
 
@@ -86,4 +86,4 @@ Each pattern has a confidence: `candidate` (one or two examples), `recurring` (s
 
 ### A test pins doc wording
 
-When a test pins prose or protocol text and the bot says the test and the doc have drifted apart, run the test on the PR head before classifying. Red confirms the claim. Green is the disproof for the dismissal. Earlier fix rounds that reword the prose are exactly how these drift.
+When a test pins prose or protocol text and the bot says the test and the doc have drifted apart, run the test on the PR head before classifying. Red confirms the claim. Green is the disproof for the dismissal.

@@ -8,9 +8,9 @@ A cleanup that reveals a missing feature or a real bug gets split out. Ship the 
 2. Name the structure the code is missing (**principle-elegance**). Boring code stays when its shape is already clear and local. A reshape must delete branches or invalid states, not add indirection.
 3. Name the target: the module layout, types, and call graph you would write today (**principle-redesign-from-first-principles**).
 4. Subtract before you add (**principle-intellectual-minimalism**). Delete dead code, collapse one-caller wrappers, drop redundant guards, and remove orphan references before the new shape goes in.
-5. Move in small steps, each keeping the pin green. For an API reshape, migrate every caller and delete the old API in the same wave. No shims, no parallel old and new paths. Check every rename against the actual files, strings and docs included. Delegate mechanical edits to a `general-purpose` subagent with the file paths, the names being moved, and the behavior to hold.
+5. Move in small steps, each keeping the pin green. For an API reshape, migrate every caller and delete the old API in the same wave. No shims, no parallel old and new paths. Check every rename against the actual files, strings and docs included. Delegate mechanical edits, naming what moves and the behavior to hold.
 6. Prove behavior is unchanged on the real artifact (**principle-correctness**). Run **prove-it** to drive the affected features. For larger reshapes, diff old against new outputs with a script or replay a recorded baseline.
 7. Keep it only if reader load dropped. Can a new reader answer "where does X come from?" and "what can change X?" faster than before? If not, revert.
-8. When the user asks for a PR, run the Opening a PR playbook, with the subtraction commit before the reshape.
+8. In a PR, the subtraction commit comes before the reshape.
 
-**Reply:** the structure that changed, the pin, the equivalence proof, the reader-load change, and what you reverted. No new behavior.
+**Reply:** the structure that changed, the pin, the equivalence proof, the reader-load change, and what you reverted.

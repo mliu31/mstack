@@ -22,15 +22,15 @@ gh pr checks <pr>
 gh api graphql -F owner='{owner}' -F repo='{repo}' -F n=<pr> -f query='query($owner:String!,$repo:String!,$n:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$n){reviewThreads(first:100){nodes{id isResolved isOutdated path line comments(first:50){nodes{databaseId author{__typename login} body}}}}}}}' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) | {id, path, line, isOutdated, comments: [.comments.nodes[] | {databaseId, author: .author.login, bot: (.author.__typename == "Bot"), body: .body[0:800]}]}'
 ```
 
-Read the PR body too: it often holds the intent and testing notes that settle a thread. Read code at the head with `gh pr diff <pr>`, or `git fetch origin <headRefName>` then `git show <headRefOid>:<path>`.
+Read the PR body too: it often settles a thread. Read code at the head with `gh pr diff <pr>`, or `git fetch origin <headRefName>` then `git show <headRefOid>:<path>`.
 
 A PR is merge-ready when it is open and not a draft, `mergeable` is not `CONFLICTING`, `mergeStateStatus` is not `DIRTY`, no thread is unresolved, every check has passed or was skipped, none is pending, no review bot is still running, and `reviewDecision` is not `CHANGES_REQUESTED`. `BLOCKED` with green checks usually means a required approval, and a draft waits for its owner to mark it ready. Both are the human's call.
 
 ## 3. Clear blockers: conflicts, then threads, then CI
 
-**Conflicts.** The one blocker you report instead of resolving. Name the branch that needs the rebase and stop work on that PR. Don't fall through to CI to look busy. Add the drift sweep to the report: if this PR deletes or moves code, list the new calls to that code that landed on the base branch since this PR branched, because the owner's rebase must update them too. Find them with `git fetch origin <base>`, then search `origin/<base>` for those symbols. Skip the sweep when the PR only adds code.
+**Conflicts.** The one blocker you report instead of resolving. Name the branch that needs the rebase and stop work on that PR. Don't fall through to CI to look busy. Add the drift sweep to the report: if this PR deletes or moves code, list the new calls to that code that landed on the base branch since this PR branched, because the owner's rebase must update them too. Find them with `git fetch origin <base>`, then search `origin/<base>` for those symbols.
 
-**Threads.** For each unresolved thread, check the claim against the code at the PR head, then classify it `fix`, `dismiss`, or `ask` per [../references/review-bot-triage.md](../references/review-bot-triage.md). A dismissal needs a concrete disproof. Escalate anything touching billing, data, auth, or security as `ask`. Push the wave of fixes before replying, so each reply cites its commit. Reply from a file, never from shell built out of comment text:
+**Threads.** For each unresolved thread, check the claim against the code at the PR head, then classify it `fix`, `dismiss`, or `ask` per [../references/review-bot-triage.md](../references/review-bot-triage.md). Escalate anything touching billing, data, auth, or security as `ask`. Push the wave of fixes before replying, so each reply cites its commit. Reply from a file, never from shell built out of comment text:
 
 ```bash
 ### reply.json holds {"body": "Fixed in <sha>: ..."}

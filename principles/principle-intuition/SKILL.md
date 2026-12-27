@@ -8,8 +8,6 @@ type: thinking
 
 # Intuition
 
-Intuition is compressed experience. Use it out loud, then hold it accountable.
-
 - **Lead with the gut call.** Before analysis, write down your quick prediction: which option wins, where the bug is, how long it takes. One line, committed.
 - **Then check it.** Run the analysis or the experiment. Compare the result with the prediction.
 - **The gap is the lesson.** When gut and evidence agree, move faster next time. When they disagree, the disagreement is the most interesting thing on the table. Find out which one missed something before you move on.

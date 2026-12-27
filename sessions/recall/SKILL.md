@@ -15,7 +15,7 @@ Read only what the in-scope threads need, then stop.
 
 Context lives in two records. Chat history holds what was done and decided. The shared record (git history, PRs, issues, docs, error trackers) holds what happened around the same code under other names: reported symptoms, fixes that shipped and got reverted.
 
-Transcripts live at `~/.claude/projects/<slug>/<session>.jsonl`. The slug is the workspace path with each `\`, `/`, `:`, and `.` turned into `-` (so `C:\Users\you\proj` becomes `C--Users-you-proj`). Each line is one JSON event. Subagent transcripts sit in `<session>/subagents/`. In the desktop app, the session tools (`list_sessions`, `search_session_transcripts`) are faster than raw files when the session has them.
+Transcripts live at `~/.claude/projects/<slug>/<session>.jsonl`. The slug is the workspace path with each `\`, `/`, `:`, and `.` turned into `-`. Each line is one JSON event. Subagent transcripts sit in `<session>/subagents/`. In the desktop app, the session tools (`list_sessions`, `search_session_transcripts`) are faster than raw files when the session has them.
 
 1. **Route.** Resuming one specific prior chat is the Session pickup playbook in **mstack**. Turning habits into skills is **personalize** or **reflect**. If the user already gave a full state capsule (paths, branch, the change), use it and skip the mining.
 2. **Lock the scope.** Pin the window (default the last 7 days), the topic if named, and the workspace (default the current one; read another project's history only when asked). State the scope back. Never quietly turn "all" into "recent N".

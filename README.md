@@ -1,8 +1,8 @@
 # mstack
 
-my agent stack for claude code. it's a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://x.com/poteto): her playbooks and routing, rewritten to run natively in claude code, plus my own principles and a loop that keeps the skills improving from my real sessions.
+my agent stack for claude code. it's a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://x.com/poteto): her playbooks and routing, plus my own principles and a loop that keeps the skills improving from my real sessions.
 
-**ambitious ends, minimal means.** aim for the 10x result, then get there with the smallest, most correct change. every skill here pushes one of those two directions.
+**ambitious ends, minimal means.** aim for the 10x result, then get there with the smallest, most correct change.
 
 ## usage
 
@@ -12,8 +12,7 @@ type [`/mstack`](./mstack/SKILL.md) before your task, or just say "mstack, ...".
 /mstack the sidebar flickers when i resize the window. repro first, then fix and verify.
 ```
 
-mstack runs one **playbook**, shaped by a few **principles**, and calls **skills** along the way.
-playbooks are files inside the mstack skill, not skills of their own, so you reach them through `/mstack`. skills also work on their own: `/how`, `/prove-it`, `/bro`.
+playbooks only run through `/mstack`. skills also work on their own: `/how`, `/prove-it`, `/bro`.
 
 ### playbooks
 
@@ -28,6 +27,7 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [trace-forensics](./mstack/playbooks/trace-forensics.md) | a profile, heap snapshot, or trace already captured. ends in a cited diagnosis. |
 | [feature](./mstack/playbooks/feature.md) | new behavior, built from a named data shape and verified on the real app. |
 | [refactoring](./mstack/playbooks/refactoring.md) | better structure, same behavior. kept only if it's easier to read. |
+| [adversarial-review](./mstack/playbooks/adversarial-review.md) | two fresh critics, on [the code](./mstack/references/code-critic.md) and [the screen](./mstack/references/ui-critic.md). you fix what they fail. |
 | [prototype](./mstack/playbooks/prototype.md) | throwaway variants that settle a design or behavior question. |
 | [visual-parity](./mstack/playbooks/visual-parity.md) | a migration that must look pixel-identical, checked by image diff. |
 | [eval](./mstack/playbooks/eval.md) | a blinded test of whether a skill or prompt change helps. |
@@ -38,43 +38,39 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [session-pickup](./mstack/playbooks/session-pickup.md) | an earlier session continued, not redone. |
 | [pause-safely](./mstack/playbooks/pause-safely.md) | stop and leave a resume note. |
 
-every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, so your rules reach it.
-
 ### skills
 
-| skill                                                          | use it when                                                           | read-only |
-| -------------------------------------------------------------- | --------------------------------------------------------------------- | --------- |
-| [`/arena`](./workflows/arena/SKILL.md)                         | one attempt would get the shape wrong. parallel attempts, keeps the best, grafts in the rest. |           |
-| [`/swarm`](./workflows/swarm/SKILL.md)                         | you need broad coverage or a race. one report, gaps never count as passes. |           |
-| [`/figure-it-out`](./workflows/figure-it-out/SKILL.md)         | the work is big or ambiguous and no playbook fits. plans its own phases. |           |
-| [`/prove-it`](./quality/prove-it/SKILL.md)                     | you changed code. runs the real app, then an adversary tries to break it. |           |
-| [`/interrogate`](./quality/interrogate/SKILL.md)               | you want adversaries to break a change. proven findings only.         |           |
-| [`/correct`](./quality/correct/SKILL.md)                       | agents keep making the same mistake. makes it impossible.             |           |
-| [`/no-comments`](./quality/no-comments/SKILL.md)               | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |           |
-| [`/typescript-best-practices`](./quality/typescript-best-practices/SKILL.md) | you're touching `.ts` or `.tsx`. loads on its own. | yes       |
-| [`/polish`](./design/polish/SKILL.md)                          | a screen needs to look right. fixes it on the real app until the critic passes. |           |
-| [`/extract-taste`](./design/extract-taste/SKILL.md)            | you want a style captured from a site, image, or app. by julien thibeaut. |           |
-| [`/how`](./understand/how/SKILL.md)                            | you want a walkthrough of how a subsystem works.                      |           |
-| [`/why`](./understand/why/SKILL.md)                            | you want to know why it was built this way, from commits and prs.     |           |
-| [`/explain`](./understand/explain/SKILL.md)                    | you want to really understand something, built up diagram by diagram. |           |
-| [`/socratic-tutor`](./understand/socratic-tutor/SKILL.md)      | you want to be taught or drilled to mastery. from jane street.        | yes       |
-| [`/bro`](./prompting/bro/SKILL.md)                             | you want the last message in plain words.                             | yes       |
-| [`/sharpen`](./prompting/sharpen/SKILL.md)                     | you want your prompt made deeper, not bigger.                         | yes       |
-| [`/reframe`](./prompting/reframe/SKILL.md)                     | you want the expert words for what you're building.                   | yes       |
-| [`/in-your-own-words`](./prompting/in-your-own-words/SKILL.md) | you want your goal played back before work starts.                    | yes       |
-| [`/recall`](./sessions/recall/SKILL.md)                        | you want your recent context on a topic rebuilt.                      |           |
-| [`/show-me-your-work`](./sessions/show-me-your-work/SKILL.md)  | long or unattended work needs a decision log you can audit.           |           |
-| [`/ketchup`](./sessions/ketchup/SKILL.md)                      | you want what changed since your last message.                        |           |
-| [`/unslop`](./writing/unslop/SKILL.md)                         | you want ai tells cut from writing.                                   | yes       |
-| [`/technical-writing`](./writing/technical-writing/SKILL.md)   | you're writing docs, prs, or commit messages.                         | yes       |
-| [`/author-skill`](./meta/author-skill/SKILL.md)                | a skill is about to change. triggers on its own.                      | yes       |
-| [`/personalize`](./meta/personalize/SKILL.md)                  | you want your voice file rebuilt from how you work.                      |           |
-| [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session, or recent ones.       | yes       |
-| [`/refresh-skills`](./meta/refresh-skills/SKILL.md)            | you want every harness's recent chats swept for wasted effort, and the skills fixed. |           |
-
-### agents
-
-[`ui-critic`](./agents/ui-critic.md) is a strict design reviewer. `/polish` runs it, or ask for it by name.
+| skill                                                                            | category      | use it when                                                                                       |
+| -------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| [`/arena`](./development/arena/SKILL.md)                                         | development   | one attempt would get the shape wrong. merges several attempts.                                   |
+| [`/swarm`](./development/swarm/SKILL.md)                                         | development   | you need broad coverage or a race.                                                                |
+| [`/figure-it-out`](./development/figure-it-out/SKILL.md)                         | development   | the work is big or ambiguous and no playbook fits. plans its own phases.                          |
+| [`/prove-it`](./development/prove-it/SKILL.md)                                   | development   | you changed code. runs the real app, then an adversary tries to break it.                         |
+| [`/interrogate`](./development/interrogate/SKILL.md)                             | development   | you want adversaries to break a change. proven findings only.                                     |
+| [`/pyramid-audit`](./development/pyramid-audit/SKILL.md)                         | development   | work is starting in a repo. says what it should add first.                                        |
+| [`/correct`](./development/correct/SKILL.md)                                     | development   | agents keep making the same mistake. makes it impossible.                                         |
+| [`/no-comments`](./development/no-comments/SKILL.md)                             | development   | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |
+| [`/no-prose`](./development/no-prose/SKILL.md)                                   | development   | agent rules keep growing. turns checkable ones into checks, prunes the rest.                      |
+| [`/typescript-best-practices`](./development/typescript-best-practices/SKILL.md) | development   | you're touching `.ts` or `.tsx`. loads on its own.                                                |
+| [`/polish`](./design/polish/SKILL.md)                                            | design        | a screen needs to look right. fixes it on the real app until the critic passes.                   |
+| [`/extract-taste`](./design/extract-taste/SKILL.md)                              | design        | you want a style captured from a site, image, or app. by julien thibeaut.                         |
+| [`/how`](./communication/how/SKILL.md)                                           | communication | you want a walkthrough of how a subsystem works.                                                  |
+| [`/why`](./communication/why/SKILL.md)                                           | communication | you want to know why it was built this way, from commits and prs.                                 |
+| [`/explain`](./communication/explain/SKILL.md)                                   | communication | you want to really understand something, built up diagram by diagram.                             |
+| [`/socratic-tutor`](./communication/socratic-tutor/SKILL.md)                     | communication | you want to be taught or drilled to mastery. from jane street.                                    |
+| [`/unslop`](./communication/unslop/SKILL.md)                                     | communication | you want ai tells cut from writing.                                                               |
+| [`/technical-writing`](./communication/technical-writing/SKILL.md)               | communication | you're writing docs, prs, or commit messages.                                                     |
+| [`/bro`](./communication/bro/SKILL.md)                                           | communication | you want the last message in plain words.                                                         |
+| [`/sharpen`](./communication/sharpen/SKILL.md)                                   | communication | you want your prompt made deeper, not bigger.                                                     |
+| [`/reframe`](./communication/reframe/SKILL.md)                                   | communication | you want the expert words for what you're building.                                               |
+| [`/in-your-own-words`](./communication/in-your-own-words/SKILL.md)               | communication | you want your goal played back before work starts.                                                |
+| [`/recall`](./sessions/recall/SKILL.md)                                          | sessions      | you want your recent context on a topic rebuilt.                                                  |
+| [`/show-me-your-work`](./sessions/show-me-your-work/SKILL.md)                    | sessions      | long or unattended work needs a decision log you can audit.                                       |
+| [`/ketchup`](./sessions/ketchup/SKILL.md)                                        | sessions      | you want what changed since your last message.                                                    |
+| [`/author-skill`](./meta/author-skill/SKILL.md)                                  | meta          | a skill is about to change. triggers on its own.                                                  |
+| [`/personalize`](./meta/personalize/SKILL.md)                                    | meta          | you want your voice file rebuilt from how you work.                                               |
+| [`/reflect`](./meta/reflect/SKILL.md)                                            | meta          | you want the skills improved from this session or recent ones, or from pstack (`--upstream`).     |
+| [`/refresh-skills`](./meta/refresh-skills/SKILL.md)                              | meta          | you want every harness's recent chats swept for wasted effort, and the skills fixed.              |
 
 ### principles
 
@@ -90,29 +86,35 @@ every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, 
 | [elegance](./principles/principle-elegance/SKILL.md) | engineering | the code's shape matches the problem's. data shape first. |
 | [elon](./principles/principle-elon/SKILL.md) | engineering | question, delete, simplify, accelerate, automate. in that order. |
 | [redesign-from-first-principles](./principles/principle-redesign-from-first-principles/SKILL.md) | engineering | build in a new requirement as if it was always there. |
+| [encode-lessons-in-structure](./principles/principle-encode-lessons-in-structure/SKILL.md) | engineering | a lesson learned twice becomes a check, not another instruction. |
 
 all principles are read-only.
 
-## meta
-
-[`/reflect`](./meta/reflect/SKILL.md) mines this conversation for skill edits (ask it to look at recent sessions to widen it), and `--upstream` checks pstack for changes worth porting. every edit goes through [`/author-skill`](./meta/author-skill/SKILL.md). read-only skills need your yes on the exact diff.
-
 ## yours
 
-`yours/` is gitignored and stays on this machine. it holds `voice.md`, how you work and how replies should sound, which [`/personalize`](./meta/personalize/SKILL.md) writes and every run reads, and `feature-maps/<repo>.md`, which [`/prove-it`](./quality/prove-it/SKILL.md) keeps for each app: how to build it, start it, and reach each feature.
+`yours/` is gitignored and stays on this machine. it holds `voice.md`, how you work and how replies should sound, and a folder per repo with its audit and its feature map.
 
 ## install
 
-on a mac, linux or windows, from the repo's folder. it needs [node](https://nodejs.org) 22 or newer and git:
+one source of truth for every harness (claude code, codex):
 
 ```
 node install.mjs
 ```
 
-links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. when codex is on the machine, it links the skills into `~/.agents/skills/` too. rerun after adding, renaming, or removing a skill, or editing an agent. `node install.mjs --uninstall` undoes it.
+needs [node](https://nodejs.org) 22 or newer and git.
 
-it also registers [`update.mjs`](./update.mjs) as a session-start hook in `~/.claude/settings.json` and `~/.codex/hooks.json`. at the start of each session the hook fetches `origin/main`. if this checkout is on `main` and behind, it fast-forwards and reruns the installer. on another branch, or with local work in the way, it changes nothing and says so in one line. codex asks you to trust the hook once, under settings > hooks.
+it also registers these hooks for claude code:
+
+| when                                        | the hook                                                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| a session starts                            | pulls the latest mstack for all harnesses, then puts your voice file in context. |
+| a subagent starts                           | puts `subagent.md` in its context.                                               |
+| an edit to a `read-only: true` skill        | asks you first, showing the diff.                                                |
+| the first code edit in a repo with no audit | refuses it until `/pyramid-audit` has run.                                       |
+| a turn ends after a code edit               | holds it open once until `/prove-it` records a verdict.                          |
+| an edit to a feature map                    | refuses one that breaks its shape, loses a step, or changes history.             |
 
 ## license
 
-MIT. pstack's license is in [`mstack/LICENSE.md`](./mstack/LICENSE.md). socratic-tutor's is in [its folder](./understand/socratic-tutor/LICENSE.md), and so is [extract-taste's](./design/extract-taste/LICENSE.md).
+MIT. pstack's license is in [`mstack/LICENSE.md`](./mstack/LICENSE.md). socratic-tutor's is in [its folder](./communication/socratic-tutor/LICENSE.md), and so is [extract-taste's](./design/extract-taste/LICENSE.md).

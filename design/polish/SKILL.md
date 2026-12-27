@@ -1,20 +1,20 @@
 ---
 name: polish
-description: Closed-loop UI polish for any app or website. Fix what the user names on one screen or flow, check it on the real app, and run the ui-critic until it passes, then hand back once. Use when the user types /polish [screen or flow] [notes].
+description: Closed-loop UI polish for any app or website. Fix what the user names on one screen or flow, check it on the real app, and run the UI critic until it passes, then hand back once. Use when the user types /polish [screen or flow] [notes].
 argument-hint: "[screen or flow] [notes]"
 read-only: false
 ---
 
 # /polish <screen or flow> [notes]
 
-The argument names what to polish (for example "Checkout, after the cart") and may carry the user's notes. Run the whole loop and hand back once, when the critic passes. The one thing to stop and ask about is a real layout choice (step 3).
+Run the whole loop and hand back once, when the critic passes. The one thing to stop and ask about is a real layout choice (step 3).
 
 ## 1. Before touching code
 
 - Read the project's `CLAUDE.md` (or `AGENTS.md`). It says where the app runs, whose data to use, the widths to check, the design rules and what the user has settled. Its rules win over anything here. What it doesn't say, work out from the code:
   - **Address:** the project's own dev command. Start it if it isn't running.
   - **Widths:** 1280, 900 and 375.
-  - **Design rules:** the app's existing screens and style tokens, and the principles at the end of the `ui-critic` agent.
+  - **Design rules:** the app's existing screens and style tokens, and the principles at the end of `~/.claude/skills/mstack/references/ui-critic.md`.
 - Check no other session is editing the same files. Shared scripts and stylesheets are the usual clash. Use `mcp__ccd_session_mgmt__list_sessions` and look for one that is working in this folder. If one is, edit nothing, but don't stop: do step 2, prepare the options in step 3 if there is a choice to make, and hand back the list of what you will fix, saying which session you are waiting for.
 - Open the flow in the real app in the browser. Find the code behind it.
 
@@ -24,7 +24,7 @@ The argument names what to polish (for example "Checkout, after the cart") and m
 - **Walk the flow to its end as the person it's for.** Do they get the result they came for? Read the real values, such as names, dates, addresses and amounts. Something missing or wrong there comes before anything about looks.
 - Then walk it at each width, in every state: empty, one, many, long text, loading, error, and every step and branch.
 - Never send, save, submit, import, refresh or delete anything real. Open forms, read them and close them. For a state that can only be reached by acting, use a stand-in (below). If you can't, list it as not checked.
-- Take a screenshot of each screen before you change it. You will compare against these in step 5.
+- Take a screenshot of each screen before you change it.
 
 ### Stand-ins
 
@@ -36,7 +36,7 @@ A stand-in is a small script you run inside the real app, in the browser's JavaS
 
 ## 3. Settle the layout before the details
 
-- If the layout or what stands out should change, and more than one answer is reasonable, show 3–4 labeled variants side by side on one screen, say which you would pick, and wait for the user to choose. Build them as quick throwaway HTML outside the app's code, make them really different from each other, and include one the user didn't ask for. Do this before any critic round, so no polish is spent on a layout they replace.
+- If the layout or what stands out should change, and more than one answer is reasonable, show 3–4 labeled variants side by side on one screen, say which you would pick, and wait for the user to choose. Build them as quick throwaway HTML outside the app's code, make them really different from each other, and include one the user didn't ask for.
 - If the user's notes or a settled decision already answer it, or only details need work, go on without asking.
 
 ## 4. Fix in one batch
@@ -56,12 +56,7 @@ A stand-in is a small script you run inside the real app, in the browser's JavaS
 
 ## 6. Critic loop
 
-Start one `ui-critic` agent. It runs on Opus; don't pass another model. Tell it:
-- the goal, in the user's own words;
-- where the app runs and the widths to check;
-- the screens and states to check, and how to reach any stand-ins;
-- what changed;
-- a "Not to count" list. It may hold only decisions the project's `CLAUDE.md` calls settled and things the user set aside in their own words. Never put your own guesses on it, such as "test details", "another session's" or "known data". Say those as open questions instead.
+Start the UI critic as step 2 of the Adversarial review playbook in **mstack** does, `~/.claude/skills/mstack/playbooks/adversarial-review.md`. That step says what the brief holds. Also tell it what changed. Never put your own guesses on the "Not to count" list, such as "test details", "another session's" or "known data". Say those as open questions instead.
 
 Then:
 - **FAIL:** fix every blocker and small fix, in a fresh subagent once your own context has compacted, verify (step 5), then send the same critic a message saying what you fixed and what sits next to it. Start a new critic only if the layout changed.
@@ -81,5 +76,3 @@ Then write in short plain words:
 - one line on what the critic caught.
 
 If the user decided something new about how something looks or is worded, add it to the settled decisions in the project's `CLAUDE.md`. If the project has no such list, offer to start one.
-
-Don't commit unless the user asks.

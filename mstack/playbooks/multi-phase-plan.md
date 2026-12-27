@@ -1,6 +1,6 @@
 ### Multi-phase plan
 
-**You own the plan, not the code. The plan is a checklist an owner runs box by box and the user audits from the evidence.** The plan is the deliverable. Do not implement.
+**You own the plan, not the code. The plan is a checklist an owner runs box by box and the user audits from the evidence.**
 
 1. When the change is one or two files with an obvious approach, skip the plan. Say so and stop.
 2. Settle open questions with the Prototype playbook before you write. Ask the user only about a product or preference call that no run can settle.

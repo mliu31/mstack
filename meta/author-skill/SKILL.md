@@ -10,7 +10,7 @@ upstream: pstack/skills/poteto-mode/playbooks/authoring-a-skill.md
 
 **You own the skill's behavior. Every line must change what the agent does.**
 
-**Read-only skills need the user's say-so first.** If the skill's frontmatter has `read-only: true`, stop before any change. Show the user the exact diff and get an explicit yes that names the skill, in this conversation, for this change. A general "go ahead", an approval of a different change, or a standing instruction does not count. Unattended, skip the change and report it. Flipping `read-only` itself counts as a change to a read-only skill.
+**Read-only skills need the user's say-so first.** In Claude Code a hook asks the user, with the diff, before any edit to a skill whose frontmatter has `read-only: true`. Make the change with Edit or Write so the hook sees it. Where no hook can ask (Codex, a shell command, an unattended run), show the user the exact diff and get a yes that names the skill before you change it, or skip the change and report it.
 
 Edit mstack skills at their source, `<category>/<name>/` in the mstack repo, whose path is in `~/.claude/rules/mstack.md`, never through a copy. The full checklist with sources is in [references/skill-best-practices.md](references/skill-best-practices.md). Read it when creating a skill, changing frontmatter, or adding scripts or reference files.
 
@@ -22,15 +22,15 @@ Edit mstack skills at their source, `<category>/<name>/` in the mstack repo, who
 
 ## 2. Frontmatter
 
-- `name`: lowercase letters, digits, and hyphens, at most 64 characters, equal to the folder name, unique across all mstack categories. Make the name say the task, because Codex selects on names alone. Never use "claude" or "anthropic".
-- `description`: third person, at most 1,024 characters, front-loaded with what it does, then when to use it, in the words a user would actually say. Name the near-miss it is not for. All "when to use" text goes here, never in the body. Write `[arg]`, not angle brackets.
+- `name`: make it say the task, because Codex selects on names alone. The installer checks its form.
+- `description`: third person, front-loaded with what it does, then when to use it, in the words a user would actually say. Name the near-miss it is not for. All "when to use" text goes here, never in the body.
 - `disable-model-invocation: true` for workflows the user or **mstack** calls by name, and for anything with side effects. Leave it off only for skills that must trigger on their own (like this one). It also removes the description from context, which saves budget.
-- `read-only`: `true` or `false`, as a flat key after the others. Every mstack skill has it. Default `false`. Use `true` for skills that should rarely change: principles, verbatim third-party skills, and the skills that guard the improvement loop.
+- `read-only`: `true` or `false`. Default `false`. Use `true` for skills that should rarely change: principles, verbatim third-party skills, and the skills that guard the improvement loop.
 - `argument-hint` when the skill takes input. Add other Claude Code fields only when needed (`allowed-tools`, `context: fork`, `model`, `paths`).
 
 ## 3. Body
 
-- Under 500 lines, and in mstack well under 100. Most important rules at the top, because only the first 5,000 tokens survive compaction.
+- Well under 100 lines. Most important rules at the top, because only the first 5,000 tokens survive compaction.
 - Imperative steps. Assume a very smart reader: cut whatever the model already knows. Give one default with an escape hatch, not a menu.
 - Explain the reason only when the rule is confusing without one. No walls of all-caps MUST.
 - Match freedom to fragility: prose for judgment calls, exact commands for fragile or order-critical steps.
@@ -40,10 +40,9 @@ Edit mstack skills at their source, `<category>/<name>/` in the mstack repo, who
 
 ## 4. Validate
 
-1. Run the repo's installer, `node install.mjs`. It fails on a missing or mismatched name, a missing description, or a duplicate, and relinks the skills.
-2. Check every bold skill reference in the changed file names a real skill: `ls ~/.claude/skills`.
-3. On a rename, update every reference: `rg -w <old-name> <repo>`.
-4. If the skill came from pstack or another source, set `upstream` in its frontmatter and keep any license file. A pstack source is its path in `cursor/plugins`, such as `pstack/skills/unslop/SKILL.md`, read at the pinned commit `c6a1d764ee9eb0308ee099e17c04e566c76128b9`. Any other source is a full URL, pinned to a commit when there is one. Separate several sources with commas. A new skill or a changed description also gets its row in the README skill table.
+1. Run the repo's installer, `node install.mjs`. It installs nothing while any skill has a problem, and names each one: bad frontmatter, a link or installed path that leads nowhere, a playbook with no row in its router, a skill with no README row.
+2. Check every bold skill reference in the changed file names a real skill: `ls ~/.claude/skills`. On a rename, find the old name: `rg -w <old-name> <repo>`.
+3. If the skill came from pstack or another source, set `upstream` in its frontmatter and keep any license file. A pstack source is its path in `cursor/plugins`, such as `pstack/skills/unslop/SKILL.md`, read at the pinned commit `c6a1d764ee9eb0308ee099e17c04e566c76128b9`. Any other source is a full URL, pinned to a commit when there is one. Separate several sources with commas. A changed description also changes its row in the README skill table.
 
 ## 5. Test it for real
 

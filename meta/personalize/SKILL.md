@@ -8,7 +8,7 @@ upstream: pstack/skills/automate-me/SKILL.md
 
 # Personalize
 
-Turns how the user works and writes into `yours/voice.md` in the mstack repo, whose path is in `~/.claude/rules/mstack.md` (gitignored, private to this machine), which **mstack** reads on every run. Forked from pstack's automate-me. The voice file is the user's rules, not pstack's or mstack's defaults.
+Turns how the user works and writes into `yours/voice.md` in the mstack repo, whose path is in `~/.claude/rules/mstack.md` (gitignored, private to this machine), which **mstack** reads on every run. The voice file is the user's rules, not pstack's or mstack's defaults.
 
 ## 1. Check the existing voice file
 
@@ -30,7 +30,7 @@ Keep a pattern only if it shows up in two or more slices. A preference stated on
 
 ## 3. Ask
 
-Mining misses intent that hasn't come up yet. Use `AskUserQuestion`: one or two questions with 4 options each, multi-select for category questions. Broad first ("Which areas should the voice file cover?"), then specific options in the chosen areas. Finish with one free-form question. Don't dump 20 questions.
+Mining misses intent that hasn't come up yet. Use `AskUserQuestion`: one or two questions with 4 options each, multi-select for category questions. Broad first ("Which areas should the voice file cover?"), then specific options in the chosen areas. Finish with one free-form question.
 
 ## 4. Write the voice file
 
