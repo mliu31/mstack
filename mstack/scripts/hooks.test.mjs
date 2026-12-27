@@ -191,10 +191,16 @@ test('a file path that is not text is no file', () => {
 	}
 })
 
-test('stop waits while background work is still running', () => {
+test('stop waits while work that will report back is still running', () => {
 	handlers.PostToolUse(edit(path.join(repo, 'src', 'app.ts')), place)
-	assert.equal(handlers.Stop({ session_id: 's1', background_tasks: [{ id: 't1' }] }, place), null)
+	assert.equal(handlers.Stop({ session_id: 's1', background_tasks: [{ id: 't1', type: 'subagent' }] }, place), null)
 	assert.equal(handlers.Stop({ session_id: 's1', background_tasks: [] }, place).decision, 'block')
+})
+
+test('a dev server left running does not switch the stop check off', () => {
+	handlers.PostToolUse(edit(path.join(repo, 'src', 'app.ts')), place)
+	const running = [{ id: 't1', type: 'shell', command: 'npm run dev' }, { id: 't2', type: 'monitor' }]
+	assert.equal(handlers.Stop({ session_id: 's1', background_tasks: running }, place).decision, 'block')
 })
 
 // From here on the scripts run as Claude Code runs them: as commands, with the event on stdin.

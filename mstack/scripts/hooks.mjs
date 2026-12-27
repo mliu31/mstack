@@ -9,6 +9,7 @@ const PROSE = new Set(['.md', '.mdx', '.txt', '.rst'])
 const EDIT_TOOLS = ['Edit', 'Write', 'NotebookEdit']
 const VERDICTS = ['PASS', 'PARTIAL', 'FAIL']
 const SKILL_DEPTH = 3
+const LONG_LIVED = ['shell', 'monitor']
 // Gitignored, and never installed: what mstack knows about this user and their repos.
 export const PRIVATE_FOLDER = 'yours'
 
@@ -80,7 +81,9 @@ export const handlers = {
 
 	// Blocks once for each batch of code edits. Reading the batch clears it, so a second stop goes through.
 	Stop(input, place) {
-		if (input.background_tasks?.length) return null
+		// A subagent or workflow reports back and the turn resumes, so the check waits for it. A shell
+		// or a monitor can be a dev server that never ends, and waiting on one would switch the check off.
+		if (input.background_tasks?.some(({ type }) => !LONG_LIVED.includes(type))) return null
 		const dirty = dirtyFile(input, place)
 		const edited = dirty && readIfThere(dirty)
 		if (!edited) return null
