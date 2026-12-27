@@ -1,0 +1,34 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test
+      - name: Install this repo's own skills into a throwaway home, twice, then uninstall
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/home" USERPROFILE="$RUNNER_TEMP/home"
+          mkdir -p "$HOME/.codex"
+          node install.mjs
+          node install.mjs
+          test -f "$HOME/.claude/skills/mstack/SKILL.md"
+          test -f "$HOME/.agents/skills/mstack/SKILL.md"
+          node install.mjs --uninstall
+          test ! -e "$HOME/.claude/skills/mstack"
