@@ -60,10 +60,10 @@ playbooks only run through `/mstack`. skills also work on their own: `/how`, `/p
 | [`/socratic-tutor`](./communication/socratic-tutor/SKILL.md)                     | communication | you want to be taught or drilled to mastery. from jane street.                                    |
 | [`/unslop`](./communication/unslop/SKILL.md)                                     | communication | you want ai tells cut from writing.                                                               |
 | [`/technical-writing`](./communication/technical-writing/SKILL.md)               | communication | you're writing docs, prs, or commit messages.                                                     |
-| [`/bro`](./prompting/bro/SKILL.md)                                               | prompting     | you want the last message in plain words.                                                         |
-| [`/sharpen`](./prompting/sharpen/SKILL.md)                                       | prompting     | you want your prompt made deeper, not bigger.                                                     |
-| [`/reframe`](./prompting/reframe/SKILL.md)                                       | prompting     | you want the expert words for what you're building.                                               |
-| [`/in-your-own-words`](./prompting/in-your-own-words/SKILL.md)                   | prompting     | you want your goal played back before work starts.                                                |
+| [`/bro`](./communication/bro/SKILL.md)                                           | communication | you want the last message in plain words.                                                         |
+| [`/sharpen`](./communication/sharpen/SKILL.md)                                   | communication | you want your prompt made deeper, not bigger.                                                     |
+| [`/reframe`](./communication/reframe/SKILL.md)                                   | communication | you want the expert words for what you're building.                                               |
+| [`/in-your-own-words`](./communication/in-your-own-words/SKILL.md)               | communication | you want your goal played back before work starts.                                                |
 | [`/recall`](./sessions/recall/SKILL.md)                                          | sessions      | you want your recent context on a topic rebuilt.                                                  |
 | [`/show-me-your-work`](./sessions/show-me-your-work/SKILL.md)                    | sessions      | long or unattended work needs a decision log you can audit.                                       |
 | [`/ketchup`](./sessions/ketchup/SKILL.md)                                        | sessions      | you want what changed since your last message.                                                    |
