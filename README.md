@@ -39,7 +39,7 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [session-pickup](./mstack/playbooks/session-pickup.md) | an earlier session continued, not redone. |
 | [pause-safely](./mstack/playbooks/pause-safely.md) | stop and leave a resume note. |
 
-a hook puts [`worker.md`](./mstack/worker.md) at the start of every subagent, so your rules reach it.
+a hook puts [`worker.md`](./mstack/references/worker.md) at the start of every subagent, so your rules reach it.
 
 ### skills
 

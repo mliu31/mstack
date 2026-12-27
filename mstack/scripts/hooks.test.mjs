@@ -34,7 +34,7 @@ test('session start carries the voice file, and says nothing without one', () =>
 })
 
 test('a subagent starts with worker.md', () => {
-	write(path.join(place.mstack, 'mstack', 'worker.md'), 'You are working for the user.')
+	write(path.join(place.mstack, 'mstack', 'references', 'worker.md'), 'You are working for the user.')
 	const { hookEventName, additionalContext } = handlers.SubagentStart({}, place).hookSpecificOutput
 	assert.equal(hookEventName, 'SubagentStart')
 	assert.match(additionalContext, /You are working for the user\./)

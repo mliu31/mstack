@@ -21,7 +21,7 @@ The remaining triggers live only here:
 - A choice about how something looks → show the options drawn on the real screen, with your pick. Never ask it in words alone.
 - Cutting a new branch → cut it from the freshly fetched default branch unless the change builds on the current branch, and name the base when you restate the goal.
 - Code → name the data shape first (**principle-elegance**). A `.ts` or `.tsx` file → **typescript-best-practices**. Fan-out → **swarm**. Bakeoff → **arena**. Contested or risky design → **interrogate**.
-- The voice file's text is not in your context → mstack's hooks don't run in this harness, so do their work by hand: read `yours/voice.md` first if it exists, open each subagent brief with `Read ~/.claude/skills/mstack/worker.md before anything else.`, and run **prove-it** after a code change, before you call it done.
+- The voice file's text is not in your context → mstack's hooks don't run in this harness, so do their work by hand: read `yours/voice.md` first if it exists, open each subagent brief with `Read ~/.claude/skills/mstack/references/worker.md before anything else.`, and run **prove-it** after a code change, before you call it done.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before review → **no-comments**.
 - PR status, review comments, failing CI → the Babysit playbook. Judge each bot comment on its merits.
