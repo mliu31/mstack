@@ -52,6 +52,8 @@ every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, 
 | [`/correct`](./quality/correct/SKILL.md)                       | agents keep making the same mistake. makes it impossible.             |           |
 | [`/no-comments`](./quality/no-comments/SKILL.md)               | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |           |
 | [`/typescript-best-practices`](./quality/typescript-best-practices/SKILL.md) | you're touching `.ts` or `.tsx`. loads on its own. | yes       |
+| [`/polish`](./design/polish/SKILL.md)                          | a screen needs to look right. fixes it on the real app until the critic passes. |           |
+| [`/extract-taste`](./design/extract-taste/SKILL.md)            | you want a style captured from a site, image, or app. by julien thibeaut. |           |
 | [`/how`](./understand/how/SKILL.md)                            | you want a walkthrough of how a subsystem works.                      |           |
 | [`/why`](./understand/why/SKILL.md)                            | you want to know why it was built this way, from commits and prs.     |           |
 | [`/explain`](./understand/explain/SKILL.md)                    | you want to really understand something, built up diagram by diagram. |           |
@@ -68,6 +70,10 @@ every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, 
 | [`/author-skill`](./meta/author-skill/SKILL.md)                | a skill is about to change. triggers on its own.                      | yes       |
 | [`/personalize`](./meta/personalize/SKILL.md)                  | you want your voice file rebuilt from how you work.                      |           |
 | [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session, or recent ones.       | yes       |
+
+### agents
+
+[`ui-critic`](./agents/ui-critic.md) is a strict design reviewer. `/polish` runs it, or ask for it by name.
 
 ### principles
 
@@ -100,8 +106,8 @@ all principles are read-only.
 & "$HOME\mstack\install.ps1"
 ```
 
-links every skill into `~/.claude/skills/`, live. rerun after adding, renaming, or removing a skill. `-Uninstall` undoes it.
+links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. rerun after adding, renaming, or removing a skill, or editing an agent. `-Uninstall` undoes it.
 
 ## license
 
-MIT. pstack's license is in [`mstack/LICENSE.md`](./mstack/LICENSE.md). socratic-tutor's is in [its folder](./understand/socratic-tutor/LICENSE.md).
+MIT. pstack's license is in [`mstack/LICENSE.md`](./mstack/LICENSE.md). socratic-tutor's is in [its folder](./understand/socratic-tutor/LICENSE.md), and so is [extract-taste's](./design/extract-taste/LICENSE.md).

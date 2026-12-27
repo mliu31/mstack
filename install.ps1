@@ -1,12 +1,15 @@
 # Installs mstack: links every <category>/<name>/ skill folder in this repo flat into
 # ~/.claude/skills/<name> as a directory junction, so edits here are live at once. Rerun after
-# adding, renaming, or removing a skill. Pass -Uninstall to remove everything this script installed.
+# adding, renaming, or removing a skill. Agents in agents/ are copied to ~/.claude/agents, so rerun
+# after editing one too. Pass -Uninstall to remove everything this script installed.
 param([switch]$Uninstall)
 
 $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
 $skillsDst = Join-Path $HOME '.claude\skills'
 $rulesFile = Join-Path $HOME '.claude\rules\mstack.md'
+$agentsDst = Join-Path $HOME '.claude\agents'
+$agents = @(Get-ChildItem -LiteralPath (Join-Path $repo 'agents') -Filter '*.md' -File)
 
 function Test-OurLink($path) {
 	$item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
@@ -30,6 +33,7 @@ foreach ($link in Get-ChildItem -LiteralPath $skillsDst -Force -Directory) {
 
 if ($Uninstall) {
 	Remove-Item -LiteralPath $rulesFile -Force -ErrorAction SilentlyContinue
+	foreach ($agent in $agents) { Remove-Item -LiteralPath (Join-Path $agentsDst $agent.Name) -Force -ErrorAction SilentlyContinue }
 	Write-Host 'mstack uninstalled.'
 	return
 }
@@ -72,6 +76,9 @@ foreach ($dir in $skills) {
 	$linked++
 }
 
+New-Item -ItemType Directory -Force -Path $agentsDst | Out-Null
+foreach ($agent in $agents) { Copy-Item -LiteralPath $agent.FullName -Destination $agentsDst -Force }
+
 # Global rule so every session knows how mstack skills call each other and how skills get changed.
 New-Item -ItemType Directory -Force -Path (Split-Path $rulesFile) | Out-Null
 @"
@@ -82,4 +89,5 @@ New-Item -ItemType Directory -Force -Path (Split-Path $rulesFile) | Out-Null
 "@ | Set-Content -LiteralPath $rulesFile -Encoding UTF8
 
 Write-Host "linked $linked skills into $skillsDst"
+Write-Host "copied $($agents.Count) agents into $agentsDst"
 Write-Host "wrote  $rulesFile"
