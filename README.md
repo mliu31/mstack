@@ -33,7 +33,7 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [eval](./mstack/playbooks/eval.md) | a blinded test of whether a skill or prompt change helps. |
 | [multi-phase-plan](./mstack/playbooks/multi-phase-plan.md) | a change that needs several prs. writes the plan, builds nothing. |
 | [autonomous-run](./mstack/playbooks/autonomous-run.md) | run until a checkable exit condition is met. |
-| [babysit](./mstack/playbooks/babysit.md) | an open pr or stack to merge-ready: conflicts, review threads, ci. never merges. |
+| [babysit](./mstack/playbooks/babysit.md) | an open pr or stack to merge-ready: conflicts, review threads, ci. merges only on your word. |
 | [opening-a-pr](./mstack/playbooks/opening-a-pr.md) | the pr itself: title, body, ready not draft. only when you ask for one. |
 | [session-pickup](./mstack/playbooks/session-pickup.md) | an earlier session continued, not redone. |
 | [pause-safely](./mstack/playbooks/pause-safely.md) | stop and leave a resume note. |

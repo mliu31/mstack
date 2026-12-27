@@ -66,7 +66,7 @@ Start one `ui-critic` agent. It runs on Opus; don't pass another model. Tell it:
 Then:
 - **FAIL:** fix every blocker and small fix, in a fresh subagent once your own context has compacted, verify (step 5), then send the same critic a message saying what you fixed and what sits next to it. Start a new critic only if the layout changed.
 - **PASS with small fixes:** make them, verify them yourself, and finish. They don't need another round.
-- **The same element fails twice:** stop patching it. Write down the one thing both fixes assumed, and test whether it is true before trying again. If it isn't, or you can't tell, replace the element with a simpler design that can't have the problem.
+- **The same element fails twice, or two rounds flag the same kind of problem on different elements** (one thing covers another, text runs out of its box): stop patching. Write down the one thing the fixes assumed, and test whether it is true before trying again. If it isn't, or you can't tell, replace the design with a simpler one that can't have the problem. When that changes the layout, go back to step 3.
 - **Elsewhere:** leave these alone and list them for the hand-back.
 - Don't stop between rounds to report to the user.
 - After 5 rounds without a PASS, stop and show the user what is still open.
