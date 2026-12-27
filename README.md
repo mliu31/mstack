@@ -70,6 +70,7 @@ every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, 
 | [`/author-skill`](./meta/author-skill/SKILL.md)                | a skill is about to change. triggers on its own.                      | yes       |
 | [`/personalize`](./meta/personalize/SKILL.md)                  | you want your voice file rebuilt from how you work.                      |           |
 | [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session, or recent ones.       | yes       |
+| [`/refresh-skills`](./meta/refresh-skills/SKILL.md)            | you want every harness's recent chats swept for wasted effort, and the skills fixed. |           |
 
 ### agents
 
@@ -102,17 +103,21 @@ all principles are read-only.
 
 ## install
 
+from the repo's folder:
+
 ```powershell
-& "$HOME\mstack\install.ps1"
+& .\install.ps1
 ```
 
 on a mac or linux:
 
 ```bash
-bash ~/mstack/install.sh
+bash install.sh
 ```
 
 links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. rerun after adding, renaming, or removing a skill, or editing an agent. `-Uninstall` (`--uninstall` on a mac) undoes it.
+
+on a mac or linux, `install.sh` also links the skills into `~/.agents/skills/` when codex is on the machine, and registers [`update.sh`](./update.sh) as a session-start hook in `~/.claude/settings.json` and `~/.codex/hooks.json`. at the start of each session the hook fetches `origin/main`. if this checkout is on `main` and behind, it fast-forwards and reruns the installer. on another branch, or with local work in the way, it changes nothing and says so in one line. codex asks you to trust the hook once, under settings > hooks.
 
 ## license
 

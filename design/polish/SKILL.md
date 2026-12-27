@@ -64,7 +64,7 @@ Start one `ui-critic` agent. It runs on Opus; don't pass another model. Tell it:
 - a "Not to count" list. It may hold only decisions the project's `CLAUDE.md` calls settled and things the user set aside in their own words. Never put your own guesses on it, such as "test details", "another session's" or "known data". Say those as open questions instead.
 
 Then:
-- **FAIL:** fix every blocker and small fix, verify (step 5), then send the same critic a message saying what you fixed and what sits next to it. Start a new critic only if the layout changed.
+- **FAIL:** fix every blocker and small fix, in a fresh subagent once your own context has compacted, verify (step 5), then send the same critic a message saying what you fixed and what sits next to it. Start a new critic only if the layout changed.
 - **PASS with small fixes:** make them, verify them yourself, and finish. They don't need another round.
 - **The same element fails twice:** stop patching it. Write down the one thing both fixes assumed, and test whether it is true before trying again. If it isn't, or you can't tell, replace the element with a simpler design that can't have the problem.
 - **Elsewhere:** leave these alone and list them for the hand-back.

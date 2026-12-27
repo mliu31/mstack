@@ -11,11 +11,11 @@ upstream: pstack/skills/reflect/SKILL.md
 
 **You own the improvement loop. Evidence from real sessions in, small approved skill edits out.**
 
-The skills live in the mstack repo at `~/mstack/<category>/<name>/` and install flat into `~/.claude/skills/` as links, so an edit in the repo is live at once.
+The skills live in the mstack repo, whose path is in `~/.claude/rules/mstack.md`, at `<category>/<name>/` and install flat into `~/.claude/skills/` as links, so an edit in the repo is live at once.
 
 ## 1. Scope
 
-By default, this conversation only. Widen only when the user asks to look past it ("recent sessions", "since last time", "all my chats"). Wide covers every session under `~/.claude/projects/` since the time in `~/mstack/yours/reflect-last-run`, or the last 7 days if that file is missing. Skip subagent transcripts and sessions with fewer than 3 user messages. State the scope back.
+By default, this conversation only. Widen only when the user asks to look past it ("recent sessions", "since last time", "all my chats"). Wide covers every session under `~/.claude/projects/` since the time in `yours/reflect-last-run` in that repo, or the last 7 days if that file is missing. Skip subagent transcripts and sessions with fewer than 3 user messages. State the scope back.
 
 ## 2. Mine
 
@@ -38,7 +38,7 @@ Present them as a numbered list, highest impact first, at most 10. Mark each pro
 
 ## 4. Apply
 
-Apply each approved edit through **author-skill**. Run `~/mstack/install.ps1` if a skill was added, renamed, or removed. After a wide run, write the current time (ISO 8601) to `~/mstack/yours/reflect-last-run`. Commit in the mstack repo only if the user asks.
+Apply each approved edit through **author-skill**. Run the repo's installer, `install.sh` or `install.ps1` on Windows, if a skill was added, renamed, or removed. After a wide run, write the current time (ISO 8601) to `yours/reflect-last-run`. Commit in the mstack repo only if the user asks.
 
 ## 5. Upstream (only with `--upstream`)
 

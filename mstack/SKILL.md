@@ -8,7 +8,7 @@ upstream: pstack/skills/poteto-mode
 
 # mstack
 
-This skill's folder is `~/.claude/skills/mstack/`, with its source at `~/mstack/mstack/`. Playbooks are files in its `playbooks/` folder. Every other mstack skill is at `~/.claude/skills/<name>/SKILL.md`. To run one, read that file in full and follow it.
+This skill's folder is `~/.claude/skills/mstack/`, a link into the mstack repo. The repo's path is in `~/.claude/rules/mstack.md`, and `yours/` is a folder in that repo. Playbooks are files in its `playbooks/` folder. Every other mstack skill is at `~/.claude/skills/<name>/SKILL.md`. To run one, read that file in full and follow it.
 
 ## Non-negotiables
 
@@ -16,9 +16,10 @@ The Principles section grounds every trigger. Close your reply with one line tha
 
 The remaining triggers live only here:
 
-- First message → read `~/mstack/yours/voice.md` if it exists, before anything else. It holds how the user wants you to work and write, and it decides the shape of your reply over anything here or in a playbook. Then restate the user's goal in one line, with the smallest change that meets it when the task is a change, name the playbook and principles you chose, and proceed. Open each subagent brief and PR `## Why` with the goal.
+- First message → read `yours/voice.md` in the mstack repo if it exists, before anything else. It holds how the user wants you to work and write, and it decides the shape of your reply over anything here or in a playbook. Then restate the user's goal in one line, with the smallest change that meets it when the task is a change, name the playbook and principles you chose, and proceed. Open each subagent brief and PR `## Why` with the goal.
 - Starting any subagent → the first line of its brief is `Read ~/.claude/skills/mstack/worker.md before anything else.` Skills and rules don't load into a subagent on their own, so the user's rules reach it no other way.
 - A fork you could settle by running something → the Prototype playbook, instead of asking.
+- Cutting a new branch → cut it from the freshly fetched default branch unless the change builds on the current branch, and name the base when you restate the goal.
 - Code → name the data shape first (**principle-elegance**). A `.ts` or `.tsx` file → **typescript-best-practices**. Fan-out → **swarm**. Bakeoff → **arena**. Contested or risky design → **interrogate**.
 - Code changed → **prove-it** before you call it done. A CI- or config-only change with no app behavior to drive is proven by its passing check.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -61,7 +62,7 @@ You own every subagent's output: review its diff and write your own summary.
 
 - **Type.** `Explore` for read-only search. `general-purpose` on `opus` for code. `sonnet` or `haiku` for bulk reading of logs and transcripts. Parallel writers each get `isolation: "worktree"`. A skill that sets its own subagent type (**interrogate**, **swarm**, **arena**) keeps it.
 - **Brief.** After the `worker.md` line: the goal, the full paths of the playbook and principles it should work by, file pointers instead of pasted content, and the success check.
-- **Retries.** A fix round or retry goes to a fresh subagent with the original brief and the last report. Resume an old one only for state that is costly to move, like uncommitted changes.
+- **Fix rounds.** A fix round or retry after a review, critic, or adversary report goes to a fresh subagent with the original brief and that report, on every round and not only the first. Once the main thread has compacted, it runs no edit-test loop itself, whatever a skill says. Resume an old one only for state that is costly to move, like uncommitted changes in its own worktree.
 
 ## Writing the reply
 
@@ -107,6 +108,7 @@ Some tasks go to a skill, not a playbook:
 | A non-trivial artifact one attempt would get the wrong shape | **arena** |
 | Broad coverage or a race: audit every file, test every platform | **swarm** |
 | Prove a change works on the real app | **prove-it** |
+| A screen or flow looks off, or "run the critic and fix what it flags" | **polish** |
 | "Tear this apart", a risky change before it ships | **interrogate** |
 | Strip the comments from a diff | **no-comments** |
 | A mistake agents keep repeating in this repo | **correct** |
@@ -114,6 +116,7 @@ Some tasks go to a skill, not a playbook:
 | "What did I miss?" in this session | **ketchup** |
 | Learn the user's working style | **personalize** |
 | Improve the skills from this session, or recent ones | **reflect** |
+| Sweep recent chats in every harness for wasted effort, then fix the skills | **refresh-skills** |
 | Create or change a skill or a playbook | **author-skill** |
 
 Short helpers the user calls by name: **bro** (say it plainly), **sharpen** (make the ask deeper), **reframe** (the expert words for it), **in-your-own-words** (restate the goal).

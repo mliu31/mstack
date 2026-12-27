@@ -13,7 +13,7 @@ prove-it reports. It doesn't fix. The workflow that called it fixes what failed 
 
 ## 1. Load the feature map
 
-The map is `~/mstack/yours/feature-maps/<repo>.md`, where `<repo>` is the repo name from `git remote get-url origin`, or the folder name of `git rev-parse --show-toplevel` when there's no remote. It holds the launch recipe (build, start, ports, how to sign in, using test accounts from the repo's seed files, never secrets) and one section per feature: how to reach it, the steps that prove it, known blind spots, and the date it last passed. If there's no map, find the recipe in the README, `package.json`, `Makefile`, or `.claude/launch.json`. Write the map in step 7.
+The map is `yours/feature-maps/<repo>.md` in the mstack repo, whose path is in `~/.claude/rules/mstack.md`, where `<repo>` is the repo name from `git remote get-url origin`, or the folder name of `git rev-parse --show-toplevel` when there's no remote. It holds the launch recipe (build, start, ports, how to sign in, using test accounts from the repo's seed files, never secrets), the tests that already fail on this machine without the change and their cause, so no run has to prove that again, and one section per feature: how to reach it, the steps that prove it, known blind spots, and the date it last passed. If there's no map, find the recipe in the README, `package.json`, `Makefile`, or `.claude/launch.json`. Write the map in step 7.
 
 ## 2. Inventory the claims
 
@@ -43,6 +43,6 @@ Rerun each failure it reports yourself. A failure that reproduces counts, and yo
 
 ## 7. Update the map and clean up
 
-Add to the map what you learned: a new feature, a better way to reach one, a blind spot, today's pass date. Change a recorded step only when it failed or was missing, and never delete one. Stop the servers you started.
+Add to the map what you learned: a new feature, a better way to reach one, a blind spot, a test that fails on the untouched base and its cause, today's pass date. Change a recorded step only when it failed or was missing, and never delete one. Stop the servers you started.
 
 **Reply:** the verdict first, then a table of claim, check, evidence (command and output, or screenshot path), and result. Then the root cause of each failure, what the adversary tried that held, what wasn't covered, and any map change.

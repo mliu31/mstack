@@ -8,7 +8,7 @@ upstream: pstack/skills/automate-me/SKILL.md
 
 # Personalize
 
-Turns how the user works and writes into `~/mstack/yours/voice.md` (gitignored, private to this machine), which **mstack** reads on every run. Forked from pstack's automate-me. The voice file is the user's rules, not pstack's or mstack's defaults.
+Turns how the user works and writes into `yours/voice.md` in the mstack repo, whose path is in `~/.claude/rules/mstack.md` (gitignored, private to this machine), which **mstack** reads on every run. Forked from pstack's automate-me. The voice file is the user's rules, not pstack's or mstack's defaults.
 
 ## 1. Check the existing voice file
 

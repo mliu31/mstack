@@ -12,12 +12,12 @@ upstream: pstack/skills/poteto-mode/playbooks/authoring-a-skill.md
 
 **Read-only skills need the user's say-so first.** If the skill's frontmatter has `read-only: true`, stop before any change. Show the user the exact diff and get an explicit yes that names the skill, in this conversation, for this change. A general "go ahead", an approval of a different change, or a standing instruction does not count. Unattended, skip the change and report it. Flipping `read-only` itself counts as a change to a read-only skill.
 
-Edit mstack skills at their source, `~/mstack/<category>/<name>/`, never through a copy. The full checklist with sources is in [references/skill-best-practices.md](references/skill-best-practices.md). Read it when creating a skill, changing frontmatter, or adding scripts or reference files.
+Edit mstack skills at their source, `<category>/<name>/` in the mstack repo, whose path is in `~/.claude/rules/mstack.md`, never through a copy. The full checklist with sources is in [references/skill-best-practices.md](references/skill-best-practices.md). Read it when creating a skill, changing frontmatter, or adding scripts or reference files.
 
 ## 1. Decide it earns the change
 
 - Name the failure it fixes, with evidence: a session where the agent did the wrong thing, or a correction the user made twice. No evidence, no new rule. Without a failure to point at, a new skill is usually a line in an existing one.
-- Search for overlap before creating: `rg -il "<topic>" ~/mstack`. Extend or merge before adding.
+- Search for overlap before creating: `rg -il "<topic>" <repo>`. Extend or merge before adding.
 - Prefer deleting or tightening a line to adding one (**principle-intellectual-minimalism**). A rule that must hold every time belongs in a hook or a script, not more prose.
 
 ## 2. Frontmatter
@@ -40,9 +40,9 @@ Edit mstack skills at their source, `~/mstack/<category>/<name>/`, never through
 
 ## 4. Validate
 
-1. Run `~/mstack/install.ps1`. It fails on a missing or mismatched name, a missing description, or a duplicate, and relinks the skills.
+1. Run the repo's installer, `install.sh` or `install.ps1` on Windows. It fails on a missing or mismatched name, a missing description, or a duplicate, and relinks the skills.
 2. Check every bold skill reference in the changed file names a real skill: `ls ~/.claude/skills`.
-3. On a rename, update every reference: `rg -w <old-name> ~/mstack`.
+3. On a rename, update every reference: `rg -w <old-name> <repo>`.
 4. If the skill came from pstack or another source, set `upstream` in its frontmatter and keep any license file. A pstack source is its path in `cursor/plugins`, such as `pstack/skills/unslop/SKILL.md`, read at the pinned commit `c6a1d764ee9eb0308ee099e17c04e566c76128b9`. Any other source is a full URL, pinned to a commit when there is one. Separate several sources with commas. A new skill or a changed description also gets its row in the README skill table.
 
 ## 5. Test it for real
