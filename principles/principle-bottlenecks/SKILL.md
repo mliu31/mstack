@@ -10,8 +10,8 @@ type: thinking
 
 A system goes as fast as its tightest constraint. Improving anything else changes nothing you can measure.
 
-- **Find it before you fix anything.** Measure where the time, money, or attention actually goes. Profile, trace, or time it. Don't trust where you think it goes.
+- **Find it before you fix anything.** Measure where the time, money, or attention actually goes. Profile, trace, or time it.
 - **Name one.** "Everything is slow" is not a bottleneck. The bottleneck is the single step whose improvement moves the end result.
-- **Work only on it.** Squeeze it, offload it, or remove it. Optimizing a non-bottleneck is busywork that feels like progress.
+- **Work only on it.** Squeeze it, offload it, or remove it.
 - **Then look again.** Once it moves, the constraint shifts somewhere else. Re-measure and find the new one.
 - **People are systems too.** In a plan, the bottleneck is often a decision, an approval, or the user's attention. Unblock that first, and don't spend the user's attention on things you could settle yourself.

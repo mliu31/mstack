@@ -9,7 +9,7 @@ upstream: pstack/skills/principle-laziness-protocol/SKILL.md, pstack/skills/prin
 
 # Intellectual minimalism
 
-Do the least that fully solves the problem, and leave the system simpler than you found it. Merged from pstack's Laziness Protocol, Minimize Reader Load, and Subtract Before You Add.
+Do the least that fully solves the problem, and leave the system simpler than you found it.
 
 ## Subtract before you add
 

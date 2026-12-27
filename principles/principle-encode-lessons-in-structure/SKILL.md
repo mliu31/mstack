@@ -9,7 +9,7 @@ upstream: pstack/skills/principle-encode-lessons-in-structure/SKILL.md
 
 # Encode lessons in structure
 
-From pstack. An instruction holds only when the agent reads it and chooses to follow it. Structure holds every time.
+An instruction holds only when the agent reads it and chooses to follow it. Structure holds every time.
 
 - **Notice the second time.** Writing an instruction you have written before, or making a correction again, means the first one did not hold.
 - **Pick the strongest form that fits.** A design that removes the mistake, then a type, then a lint whose error names the fix, then a test. For a rule about what the agent does, a hook or a script.

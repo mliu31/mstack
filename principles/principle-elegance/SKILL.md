@@ -9,7 +9,7 @@ upstream: pstack/skills/principle-foundational-thinking/SKILL.md, pstack/skills/
 
 # Elegance
 
-Elegant code is code whose structure mirrors the problem, so the logic almost writes itself. It is not clever code. Draws on pstack's Foundational Thinking, Model the Domain, and Type System Discipline.
+Elegant code is code whose structure mirrors the problem, so the logic almost writes itself. It is not clever code.
 
 - **Data shape first.** Before logic, name the core types and the structure that organizes them. Most bad code is a good algorithm over the wrong data.
 - **Encode the domain in structure.** A state machine over scattered booleans. A table or registry over a chain of ifs. A typed model over the same shape assumption repeated across files. A reducer over mutations from everywhere.

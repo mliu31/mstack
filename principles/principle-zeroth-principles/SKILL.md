@@ -9,7 +9,7 @@ upstream: https://bryanjohnson.medium.com/zeroth-principles-thinking-9376d0b7e7f
 
 # Zeroth principles
 
-From Bryan Johnson. First principles reasons up from the basics inside a known frame: learn everything, assume as little as possible, improve step by step. Zeroth principles questions the frame. It looks for the building block nobody knew was missing, the way the number zero, germ theory, or relativity changed what the whole system was. First principles optimizes the system. Zeroth principles replaces it.
+First principles reasons up from the basics inside a known frame: learn everything, assume as little as possible, improve step by step. Zeroth principles questions the frame. It looks for the building block nobody knew was missing, the way the number zero, germ theory, or relativity changed what the whole system was.
 
 It is not a procedure that reliably produces breakthroughs. It is a habit of looking outside the map before working inside it.
 

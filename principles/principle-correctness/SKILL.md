@@ -9,7 +9,7 @@ upstream: pstack/skills/principle-prove-it-works/SKILL.md, pstack/skills/princip
 
 # Correctness
 
-Done means proven on the real artifact. Draws on pstack's Prove It Works, Fix Root Causes, Test Behavior Not Implementation, and Attack the Premise.
+Done means proven on the real artifact.
 
 ## Prove it works
 
