@@ -40,37 +40,37 @@ playbooks only run through `/mstack`. skills also work on their own: `/how`, `/p
 
 ### skills
 
-| skill                                                          | use it when                                                           | read-only |
-| -------------------------------------------------------------- | --------------------------------------------------------------------- | --------- |
-| [`/arena`](./workflows/arena/SKILL.md)                         | one attempt would get the shape wrong. merges several attempts. |           |
-| [`/swarm`](./workflows/swarm/SKILL.md)                         | you need broad coverage or a race. |           |
-| [`/figure-it-out`](./workflows/figure-it-out/SKILL.md)         | the work is big or ambiguous and no playbook fits. plans its own phases. |           |
-| [`/prove-it`](./quality/prove-it/SKILL.md)                     | you changed code. runs the real app, then an adversary tries to break it. |           |
-| [`/interrogate`](./quality/interrogate/SKILL.md)               | you want adversaries to break a change. proven findings only.         |           |
-| [`/pyramid-audit`](./quality/pyramid-audit/SKILL.md)           | work is starting in a repo. says what it should add first. |           |
-| [`/correct`](./quality/correct/SKILL.md)                       | agents keep making the same mistake. makes it impossible.             |           |
-| [`/no-comments`](./quality/no-comments/SKILL.md)               | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |           |
-| [`/no-prose`](./quality/no-prose/SKILL.md)                     | agent rules keep growing. turns checkable ones into checks, prunes the rest. |           |
-| [`/typescript-best-practices`](./quality/typescript-best-practices/SKILL.md) | you're touching `.ts` or `.tsx`. loads on its own. | yes       |
-| [`/polish`](./design/polish/SKILL.md)                          | a screen needs to look right. fixes it on the real app until the critic passes. |           |
-| [`/extract-taste`](./design/extract-taste/SKILL.md)            | you want a style captured from a site, image, or app. by julien thibeaut. |           |
-| [`/how`](./understand/how/SKILL.md)                            | you want a walkthrough of how a subsystem works.                      |           |
-| [`/why`](./understand/why/SKILL.md)                            | you want to know why it was built this way, from commits and prs.     |           |
-| [`/explain`](./understand/explain/SKILL.md)                    | you want to really understand something, built up diagram by diagram. |           |
-| [`/socratic-tutor`](./understand/socratic-tutor/SKILL.md)      | you want to be taught or drilled to mastery. from jane street.        | yes       |
-| [`/bro`](./prompting/bro/SKILL.md)                             | you want the last message in plain words.                             | yes       |
-| [`/sharpen`](./prompting/sharpen/SKILL.md)                     | you want your prompt made deeper, not bigger.                         | yes       |
-| [`/reframe`](./prompting/reframe/SKILL.md)                     | you want the expert words for what you're building.                   | yes       |
-| [`/in-your-own-words`](./prompting/in-your-own-words/SKILL.md) | you want your goal played back before work starts.                    | yes       |
-| [`/recall`](./sessions/recall/SKILL.md)                        | you want your recent context on a topic rebuilt.                      |           |
-| [`/show-me-your-work`](./sessions/show-me-your-work/SKILL.md)  | long or unattended work needs a decision log you can audit.           |           |
-| [`/ketchup`](./sessions/ketchup/SKILL.md)                      | you want what changed since your last message.                        |           |
-| [`/unslop`](./writing/unslop/SKILL.md)                         | you want ai tells cut from writing.                                   | yes       |
-| [`/technical-writing`](./writing/technical-writing/SKILL.md)   | you're writing docs, prs, or commit messages.                         | yes       |
-| [`/author-skill`](./meta/author-skill/SKILL.md)                | a skill is about to change. triggers on its own.                      | yes       |
-| [`/personalize`](./meta/personalize/SKILL.md)                  | you want your voice file rebuilt from how you work.                      |           |
-| [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session or recent ones, or from pstack (`--upstream`). | yes       |
-| [`/refresh-skills`](./meta/refresh-skills/SKILL.md)            | you want every harness's recent chats swept for wasted effort, and the skills fixed. |           |
+| skill                                                                            | category      | use it when                                                                                       |
+| -------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| [`/arena`](./development/arena/SKILL.md)                                         | development   | one attempt would get the shape wrong. merges several attempts.                                   |
+| [`/swarm`](./development/swarm/SKILL.md)                                         | development   | you need broad coverage or a race.                                                                |
+| [`/figure-it-out`](./development/figure-it-out/SKILL.md)                         | development   | the work is big or ambiguous and no playbook fits. plans its own phases.                          |
+| [`/prove-it`](./development/prove-it/SKILL.md)                                   | development   | you changed code. runs the real app, then an adversary tries to break it.                         |
+| [`/interrogate`](./development/interrogate/SKILL.md)                             | development   | you want adversaries to break a change. proven findings only.                                     |
+| [`/pyramid-audit`](./development/pyramid-audit/SKILL.md)                         | development   | work is starting in a repo. says what it should add first.                                        |
+| [`/correct`](./development/correct/SKILL.md)                                     | development   | agents keep making the same mistake. makes it impossible.                                         |
+| [`/no-comments`](./development/no-comments/SKILL.md)                             | development   | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |
+| [`/no-prose`](./development/no-prose/SKILL.md)                                   | development   | agent rules keep growing. turns checkable ones into checks, prunes the rest.                      |
+| [`/typescript-best-practices`](./development/typescript-best-practices/SKILL.md) | development   | you're touching `.ts` or `.tsx`. loads on its own.                                                |
+| [`/polish`](./design/polish/SKILL.md)                                            | design        | a screen needs to look right. fixes it on the real app until the critic passes.                   |
+| [`/extract-taste`](./design/extract-taste/SKILL.md)                              | design        | you want a style captured from a site, image, or app. by julien thibeaut.                         |
+| [`/how`](./communication/how/SKILL.md)                                           | communication | you want a walkthrough of how a subsystem works.                                                  |
+| [`/why`](./communication/why/SKILL.md)                                           | communication | you want to know why it was built this way, from commits and prs.                                 |
+| [`/explain`](./communication/explain/SKILL.md)                                   | communication | you want to really understand something, built up diagram by diagram.                             |
+| [`/socratic-tutor`](./communication/socratic-tutor/SKILL.md)                     | communication | you want to be taught or drilled to mastery. from jane street.                                    |
+| [`/unslop`](./communication/unslop/SKILL.md)                                     | communication | you want ai tells cut from writing.                                                               |
+| [`/technical-writing`](./communication/technical-writing/SKILL.md)               | communication | you're writing docs, prs, or commit messages.                                                     |
+| [`/bro`](./prompting/bro/SKILL.md)                                               | prompting     | you want the last message in plain words.                                                         |
+| [`/sharpen`](./prompting/sharpen/SKILL.md)                                       | prompting     | you want your prompt made deeper, not bigger.                                                     |
+| [`/reframe`](./prompting/reframe/SKILL.md)                                       | prompting     | you want the expert words for what you're building.                                               |
+| [`/in-your-own-words`](./prompting/in-your-own-words/SKILL.md)                   | prompting     | you want your goal played back before work starts.                                                |
+| [`/recall`](./sessions/recall/SKILL.md)                                          | sessions      | you want your recent context on a topic rebuilt.                                                  |
+| [`/show-me-your-work`](./sessions/show-me-your-work/SKILL.md)                    | sessions      | long or unattended work needs a decision log you can audit.                                       |
+| [`/ketchup`](./sessions/ketchup/SKILL.md)                                        | sessions      | you want what changed since your last message.                                                    |
+| [`/author-skill`](./meta/author-skill/SKILL.md)                                  | meta          | a skill is about to change. triggers on its own.                                                  |
+| [`/personalize`](./meta/personalize/SKILL.md)                                    | meta          | you want your voice file rebuilt from how you work.                                               |
+| [`/reflect`](./meta/reflect/SKILL.md)                                            | meta          | you want the skills improved from this session or recent ones, or from pstack (`--upstream`).     |
+| [`/refresh-skills`](./meta/refresh-skills/SKILL.md)                              | meta          | you want every harness's recent chats swept for wasted effort, and the skills fixed.              |
 
 ### principles
 
@@ -117,4 +117,4 @@ it also registers these hooks for claude code:
 
 ## license
 
-MIT. pstack's license is in [`mstack/LICENSE.md`](./mstack/LICENSE.md). socratic-tutor's is in [its folder](./understand/socratic-tutor/LICENSE.md), and so is [extract-taste's](./design/extract-taste/LICENSE.md).
+MIT. pstack's license is in [`mstack/LICENSE.md`](./mstack/LICENSE.md). socratic-tutor's is in [its folder](./communication/socratic-tutor/LICENSE.md), and so is [extract-taste's](./design/extract-taste/LICENSE.md).
