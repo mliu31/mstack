@@ -40,7 +40,7 @@ Edit mstack skills at their source, `<category>/<name>/` in the mstack repo, who
 
 ## 4. Validate
 
-1. Run the repo's installer, `install.sh` or `install.ps1` on Windows. It fails on a missing or mismatched name, a missing description, or a duplicate, and relinks the skills.
+1. Run the repo's installer, `node install.mjs`. It fails on a missing or mismatched name, a missing description, or a duplicate, and relinks the skills.
 2. Check every bold skill reference in the changed file names a real skill: `ls ~/.claude/skills`.
 3. On a rename, update every reference: `rg -w <old-name> <repo>`.
 4. If the skill came from pstack or another source, set `upstream` in its frontmatter and keep any license file. A pstack source is its path in `cursor/plugins`, such as `pstack/skills/unslop/SKILL.md`, read at the pinned commit `c6a1d764ee9eb0308ee099e17c04e566c76128b9`. Any other source is a full URL, pinned to a commit when there is one. Separate several sources with commas. A new skill or a changed description also gets its row in the README skill table.

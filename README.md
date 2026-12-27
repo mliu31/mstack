@@ -33,7 +33,7 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [eval](./mstack/playbooks/eval.md) | a blinded test of whether a skill or prompt change helps. |
 | [multi-phase-plan](./mstack/playbooks/multi-phase-plan.md) | a change that needs several prs. writes the plan, builds nothing. |
 | [autonomous-run](./mstack/playbooks/autonomous-run.md) | run until a checkable exit condition is met. |
-| [babysit](./mstack/playbooks/babysit.md) | an open pr or stack to merge-ready: conflicts, review threads, ci. never merges. |
+| [babysit](./mstack/playbooks/babysit.md) | an open pr or stack to merge-ready: conflicts, review threads, ci. merges only on your word. |
 | [opening-a-pr](./mstack/playbooks/opening-a-pr.md) | the pr itself: title, body, ready not draft. only when you ask for one. |
 | [session-pickup](./mstack/playbooks/session-pickup.md) | an earlier session continued, not redone. |
 | [pause-safely](./mstack/playbooks/pause-safely.md) | stop and leave a resume note. |
@@ -103,21 +103,15 @@ all principles are read-only.
 
 ## install
 
-from the repo's folder:
+on a mac, linux or windows, from the repo's folder. it needs [node](https://nodejs.org) 22 or newer and git:
 
-```powershell
-& .\install.ps1
+```
+node install.mjs
 ```
 
-on a mac or linux:
+links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. when codex is on the machine, it links the skills into `~/.agents/skills/` too. rerun after adding, renaming, or removing a skill, or editing an agent. `node install.mjs --uninstall` undoes it.
 
-```bash
-bash install.sh
-```
-
-links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. rerun after adding, renaming, or removing a skill, or editing an agent. `-Uninstall` (`--uninstall` on a mac) undoes it.
-
-on a mac or linux, `install.sh` also links the skills into `~/.agents/skills/` when codex is on the machine, and registers [`update.sh`](./update.sh) as a session-start hook in `~/.claude/settings.json` and `~/.codex/hooks.json`. at the start of each session the hook fetches `origin/main`. if this checkout is on `main` and behind, it fast-forwards and reruns the installer. on another branch, or with local work in the way, it changes nothing and says so in one line. codex asks you to trust the hook once, under settings > hooks.
+it also registers [`update.mjs`](./update.mjs) as a session-start hook in `~/.claude/settings.json` and `~/.codex/hooks.json`. at the start of each session the hook fetches `origin/main`. if this checkout is on `main` and behind, it fast-forwards and reruns the installer. on another branch, or with local work in the way, it changes nothing and says so in one line. codex asks you to trust the hook once, under settings > hooks.
 
 ## license
 

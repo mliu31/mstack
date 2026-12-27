@@ -25,7 +25,7 @@ Build and start from a clean state using the recipe: `preview_start` when `.clau
 
 ## 4. Drive the happy path
 
-Drive each claim through its real surface with real input: click and type in the browser pane, run the CLI, send the HTTP request. Raw HTTP is fine for input the UI can't send. Setting state through JavaScript in the page is setup and never counts as proof. Check the output and the effect that lasts, like the row written, the file saved, or the state after a reload. Watch console, server logs, and network errors the whole time. Keep output files in the scratchpad and note every screenshot's path.
+Drive each claim through its real surface with real input: click and type in the browser pane, run the CLI, send the HTTP request. Raw HTTP is fine for input the UI can't send. Setting state through JavaScript in the page is setup and never counts as proof. Check a visual claim by what is drawn, a screenshot or the computed style: an attribute or class you set proves only that you set it. Check the output and the effect that lasts, like the row written, the file saved, or the state after a reload. Watch console, server logs, and network errors the whole time. Keep output files in the scratchpad and note every screenshot's path.
 
 ## 5. Attack it with a fresh adversary
 

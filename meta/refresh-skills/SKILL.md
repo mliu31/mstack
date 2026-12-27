@@ -52,7 +52,7 @@ Goal: find where these sessions spent effort that a better skill, playbook, or r
 
 Group the findings by root cause across readers. A fork and its parent count as one session. Rank each group by tokens wasted times sessions affected. Check every surviving quote and cost yourself with `digest PATH --grep TEXT`, because a reader's summary is not evidence.
 
-Then look across the groups. Several findings that no single line fixes point at mstack's structure: a row in the router's tables, two skills that should merge, a missing playbook, or a rule that belongs in `worker.md` or a hook. Propose that one change in place of a patch per finding.
+Then look across the groups. Several findings that no single line fixes point at mstack's structure: a row in the router's tables, two skills that should merge, a missing playbook, a rule that belongs in `worker.md` or a hook, or the repo itself: two scripts doing one job, the folder layout, the installer. Propose that one change in place of a patch per finding.
 
 ## 4. Propose and apply
 

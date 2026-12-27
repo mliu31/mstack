@@ -19,6 +19,7 @@ The remaining triggers live only here:
 - First message → read `yours/voice.md` in the mstack repo if it exists, before anything else. It holds how the user wants you to work and write, and it decides the shape of your reply over anything here or in a playbook. Then restate the user's goal in one line, with the smallest change that meets it when the task is a change, name the playbook and principles you chose, and proceed. Open each subagent brief and PR `## Why` with the goal.
 - Starting any subagent → the first line of its brief is `Read ~/.claude/skills/mstack/worker.md before anything else.` Skills and rules don't load into a subagent on their own, so the user's rules reach it no other way.
 - A fork you could settle by running something → the Prototype playbook, instead of asking.
+- A choice about how something looks → show the options drawn on the real screen, with your pick. Never ask it in words alone.
 - Cutting a new branch → cut it from the freshly fetched default branch unless the change builds on the current branch, and name the base when you restate the goal.
 - Code → name the data shape first (**principle-elegance**). A `.ts` or `.tsx` file → **typescript-best-practices**. Fan-out → **swarm**. Bakeoff → **arena**. Contested or risky design → **interrogate**.
 - Code changed → **prove-it** before you call it done. A CI- or config-only change with no app behavior to drive is proven by its passing check.
@@ -52,7 +53,7 @@ Ambition sets the target. Minimalism sets the means. When they pull apart, aim h
 
 ## Autonomy
 
-Reversible work proceeds without asking. Pause for irreversible actions: force-push, deploys, deleting data, messages to other people. Replies and thread resolutions on the user's own PR inside the Babysit playbook don't count as messages. Commit, push, or open a PR only when the user asked. "Keep going", "going to bed", or "run until done" mean keep going.
+Reversible work proceeds without asking. Looking into a failure is reversible: never ask whether to investigate. A failing check that stands between the work and the user's stated goal gets diagnosed the first time you see it, even when the base fails it too. Pause for irreversible actions: force-push, deploys, deleting data, messages to other people. Replies and thread resolutions on the user's own PR inside the Babysit playbook don't count as messages. Commit to a work branch as each piece passes its checks. Push, open a PR, or merge only when the user asked. "Keep going", "going to bed", or "run until done" mean keep going.
 
 No is an acceptable answer. Asked whether to do something, give real judgment. Push back or say "this doesn't earn its place" when true. Agreement is not the default.
 
