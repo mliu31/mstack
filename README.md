@@ -103,24 +103,24 @@ all principles are read-only.
 
 ## install
 
+one source of truth for every harness (claude code, codex):
+
 ```
 node install.mjs
 ```
 
-needs [node](https://nodejs.org) 22 or newer and git. it links every skill in this repo into each harness on the machine (claude code, codex), so both read one source of truth. rerun it after adding, renaming or removing a skill. `node install.mjs --uninstall` undoes it.
+needs [node](https://nodejs.org) 22 or newer and git.
 
-in claude code it also registers hooks, which hold the rules that used to be prose:
+it also registers these hooks for claude code:
 
-| when                                        | the hook                                                             |
-| ------------------------------------------- | -------------------------------------------------------------------- |
-| a session starts                            | puts your voice file in context.                                     |
-| a subagent starts                           | puts `worker.md` in its context.                                     |
-| an edit to a `read-only: true` skill        | asks you first, showing the diff.                                    |
-| the first code edit in a repo with no audit | refuses it until `/pyramid-audit` has run.                           |
-| a turn ends after a code edit               | holds it open once until `/prove-it` records a verdict.              |
-| an edit to a feature map                    | refuses one that breaks its shape, loses a step, or changes history. |
-
-one more hook, in both harnesses, pulls `main` when a session starts, if this checkout is on `main` with nothing in the way. codex asks you to trust it once.
+| when                                        | the hook                                                                         |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| a session starts                            | pulls the latest mstack for all harnesses, then puts your voice file in context. |
+| a subagent starts                           | puts `worker.md` in its context.                                                 |
+| an edit to a `read-only: true` skill        | asks you first, showing the diff.                                                |
+| the first code edit in a repo with no audit | refuses it until `/pyramid-audit` has run.                                       |
+| a turn ends after a code edit               | holds it open once until `/prove-it` records a verdict.                          |
+| an edit to a feature map                    | refuses one that breaks its shape, loses a step, or changes history.             |
 
 ## license
 
