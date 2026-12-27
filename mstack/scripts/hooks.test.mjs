@@ -60,6 +60,9 @@ for (const [what, text] of [
 	['quotes', '---\nread-only: "true"\n---\n'],
 	['a capital', '---\nread-only: True\n---\n'],
 	['a byte order mark and Windows line endings', '\uFEFF---\r\nread-only: true\r\n---\r\n'],
+	['a space after its fences', '--- \nread-only: true\n--- \n'],
+	['a blank line before its first fence', '\n---\nread-only: true\n---\n'],
+	['spaces around the colon and at the end', '---\nread-only  :  true  \n---\n'],
 	['a line above it that only starts with ---', '---\nname: locked\n---b\nread-only: true\n---\n'],
 ]) {
 	test(`read-only: true still asks with ${what}`, () => {
@@ -68,6 +71,14 @@ for (const [what, text] of [
 		assert.equal(decision(handlers.PreToolUse(edit(file), place)), 'ask')
 	})
 }
+
+test('a read-only value other than true does not ask', () => {
+	const file = path.join(place.mstack, 'quality', 'open', 'SKILL.md')
+	for (const line of ['read-only: yes', 'read-only: "true', 'read-only: truest', 'Set `read-only: true` to lock it.']) {
+		write(file, `---\n${line}\n---\n`)
+		assert.equal(handlers.PreToolUse(edit(file), place), null, line)
+	}
+})
 
 test('a relative path to a file in a read-only skill asks', () => {
 	const skill = path.join(place.mstack, 'quality', 'locked')
@@ -117,6 +128,21 @@ test('a repo is named by its origin, else by its folder', () => {
 		pyramid: path.join(place.mstack, 'yours', 'pyramid', 'sample-app.md'),
 		featureMap: path.join(place.mstack, 'yours', 'feature-maps', 'sample-app.md'),
 	})
+})
+
+test('a repo whose origin holds no name is named by its git folder, else by its own', () => {
+	git('remote', 'add', 'origin', '/')
+	assert.equal(pathsFor(repo, place).repo, 'app')
+
+	const clone = path.join(path.dirname(repo), 'copy')
+	git('clone', '--quiet', `${repo}/.git/`, clone)
+	assert.equal(pathsFor(clone, place).repo, 'copy')
+
+	const apart = path.join(path.dirname(repo), 'apart')
+	const store = path.join(path.dirname(repo), 'store', '.git')
+	fs.mkdirSync(store, { recursive: true })
+	git('init', '--quiet', '--separate-git-dir', path.join(store, '.git'), apart)
+	assert.equal(pathsFor(apart, place).repo, 'apart')
 })
 
 test('a worktree and a submodule are named like their own repo when there is no origin', () => {
@@ -193,14 +219,17 @@ test('a file path that is not text is no file', () => {
 
 test('stop waits while work that will report back is still running', () => {
 	handlers.PostToolUse(edit(path.join(repo, 'src', 'app.ts')), place)
-	assert.equal(handlers.Stop({ session_id: 's1', background_tasks: [{ id: 't1', type: 'subagent' }] }, place), null)
+	for (const type of ['subagent', 'workflow']) {
+		assert.equal(handlers.Stop({ session_id: 's1', background_tasks: [{ id: 't0', type: 'shell' }, { id: 't1', type }] }, place), null, type)
+	}
 	assert.equal(handlers.Stop({ session_id: 's1', background_tasks: [] }, place).decision, 'block')
 })
 
-test('a dev server left running does not switch the stop check off', () => {
-	handlers.PostToolUse(edit(path.join(repo, 'src', 'app.ts')), place)
-	const running = [{ id: 't1', type: 'shell', command: 'npm run dev' }, { id: 't2', type: 'monitor' }]
-	assert.equal(handlers.Stop({ session_id: 's1', background_tasks: running }, place).decision, 'block')
+test('any other work left running, such as a dev server, does not switch the stop check off', () => {
+	for (const type of ['shell', 'monitor', 'teammate', 'MCP task', undefined]) {
+		handlers.PostToolUse(edit(path.join(repo, 'src', 'app.ts')), place)
+		assert.equal(handlers.Stop({ session_id: 's1', background_tasks: [{ id: 't1', type }] }, place)?.decision, 'block', type)
+	}
 })
 
 // From here on the scripts run as Claude Code runs them: as commands, with the event on stdin.
@@ -221,8 +250,8 @@ test('the command answers an event on stdin, and stays silent for one it has no 
 	}
 })
 
-test('an event that is not JSON fails in one line, with the exit code that does not block the tool call', () => {
-	for (const input of ['', '{ "hook_event_name":\n']) {
+test('an event that is not a JSON object fails in one line, with the exit code that does not block the tool call', () => {
+	for (const input of ['', '{ "hook_event_name":\n', 'null', '5', '"x"', '[]']) {
 		const { status, stdout, stderr } = run(script('hooks.mjs'), [], { input })
 		assert.deepEqual({ status, stdout, stderr }, { status: 1, stdout: '', stderr: 'hooks.mjs: stdin is not a hook event in JSON\n' })
 	}

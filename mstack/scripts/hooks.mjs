@@ -9,7 +9,9 @@ const PROSE = new Set(['.md', '.mdx', '.txt', '.rst'])
 const EDIT_TOOLS = ['Edit', 'Write', 'NotebookEdit']
 const VERDICTS = ['PASS', 'PARTIAL', 'FAIL']
 const SKILL_DEPTH = 3
-const LONG_LIVED = ['shell', 'monitor']
+const REPORTS_BACK = ['subagent', 'workflow']
+// Any line, not parsed frontmatter, and looser than the installer's lint: a slip in the YAML must not unlock a skill.
+const READ_ONLY = /^read-only[ \t]*:[ \t]*(["']?)true\1([ \t]+#.*)?[ \t]*$/im
 // Gitignored, and never installed: what mstack knows about this user and their repos.
 export const PRIVATE_FOLDER = 'yours'
 
@@ -81,9 +83,9 @@ export const handlers = {
 
 	// Blocks once for each batch of code edits. Reading the batch clears it, so a second stop goes through.
 	Stop(input, place) {
-		// A subagent or workflow reports back and the turn resumes, so the check waits for it. A shell
-		// or a monitor can be a dev server that never ends, and waiting on one would switch the check off.
-		if (input.background_tasks?.some(({ type }) => !LONG_LIVED.includes(type))) return null
+		// A subagent or workflow reports back and the turn resumes, so the check waits for it. Anything
+		// else, such as a dev server in a shell, may never end, and waiting on it would switch the check off.
+		if (input.background_tasks?.some(({ type }) => REPORTS_BACK.includes(type))) return null
 		const dirty = dirtyFile(input, place)
 		const edited = dirty && readIfThere(dirty)
 		if (!edited) return null
@@ -109,24 +111,10 @@ function editedFile({ tool_name, tool_input }) {
 	return file && typeof file === 'string' ? path.resolve(file) : null
 }
 
-// A SKILL.md's frontmatter as a reader of its raw one-line values, and the body under it. Null with no frontmatter.
-export function readFrontmatter(text) {
-	const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/)
-	const end = lines.indexOf('---', 1)
-	if (lines[0] !== '---' || end === -1) return null
-	const front = lines.slice(1, end)
-	return {
-		field: (key) => front.find((line) => line.startsWith(`${key}:`))?.slice(key.length + 1).trim() ?? '',
-		body: lines.slice(end + 1).join('\n'),
-	}
-}
-
 function readOnlySkill(file) {
 	let dir = path.dirname(file)
 	for (let depth = 0; depth < SKILL_DEPTH; depth++) {
-		const front = readFrontmatter(readIfThere(path.join(dir, 'SKILL.md')) ?? '')
-		// Looser than the installer's lint: a value the lint would refuse must still lock the skill.
-		if (front) return /^(["']?)true\1(\s+#.*)?$/i.test(front.field('read-only')) ? path.basename(dir) : null
+		if (READ_ONLY.test(readIfThere(path.join(dir, 'SKILL.md')) ?? '')) return path.basename(dir)
 		dir = path.dirname(dir)
 	}
 	return null
@@ -154,16 +142,30 @@ function repoOf(dir) {
 const { GIT_DIR, GIT_WORK_TREE, ...env } = process.env
 const git = (cwd, ...args) => spawnSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
 
+// The last name in the path or URL that git printed, without .git, or '' when there is none.
+const nameIn = ({ stdout }) => stdout.trim().replace(/[\\/]\.git$/, '').split(/[\\/:]/).filter(Boolean).pop()?.replace(/\.git$/, '') ?? ''
+
 // One name per repo for everything mstack keeps about it, shared by its worktrees: the name in its
-// origin URL, or its main worktree's folder.
+// origin URL, or its main worktree's folder, or its own folder.
 export function pathsFor(repo, { mstack }) {
-	const origin = git(repo, 'remote', 'get-url', 'origin')
-	const from = origin.status === 0 ? origin : git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir')
-	const name = from.stdout.trim().replace(/[\\/]\.git$/, '').split(/[\\/:]/).filter(Boolean).pop().replace(/\.git$/, '')
+	const name =
+		nameIn(git(repo, 'remote', 'get-url', 'origin')) ||
+		nameIn(git(repo, 'rev-parse', '--path-format=absolute', '--git-common-dir')) ||
+		path.basename(repo)
 	return {
 		repo: name,
 		pyramid: path.join(mstack, PRIVATE_FOLDER, 'pyramid', `${name}.md`),
 		featureMap: path.join(mstack, PRIVATE_FOLDER, 'feature-maps', `${name}.md`),
+	}
+}
+
+// Null when stdin is not a JSON object.
+function readEvent() {
+	try {
+		const event = JSON.parse(fs.readFileSync(0, 'utf8'))
+		return typeof event === 'object' && !Array.isArray(event) ? event : null
+	} catch {
+		return null
 	}
 }
 
@@ -186,10 +188,8 @@ function main([command, argument]) {
 		console.log(recorded(argument))
 		return 0
 	}
-	let input
-	try {
-		input = JSON.parse(fs.readFileSync(0, 'utf8'))
-	} catch {
+	const input = readEvent()
+	if (!input) {
 		console.error('hooks.mjs: stdin is not a hook event in JSON')
 		// Claude Code blocks the tool call on exit 2, and only reports exit 1.
 		return 1

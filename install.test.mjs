@@ -181,6 +181,8 @@ for (const [what, front, expected] of [
 	['an angle bracket in its description', 'name: alpha\ndescription: Takes <arg>.\nread-only: false', /angle bracket/],
 	['a description in a folded block', 'name: alpha\ndescription: >\n  x\nread-only: false', /^WARNING: alpha: description must be on one line$/m],
 	['a description in a literal block', 'name: alpha\ndescription: |-\n  x\nread-only: false', /^WARNING: alpha: description must be on one line$/m],
+	['a description that goes on after its line', 'name: alpha\ndescription: Does x.\n  Use for y.\nread-only: false', /^WARNING: alpha: description must be on one line$/m],
+	['a quoted description over the limit', `name: alpha\ndescription: "${'x'.repeat(1025)}"\nread-only: false`, /description is 1025 characters/],
 	['a read-only value that only the hook accepts', 'name: alpha\ndescription: x\nread-only: "true" # locked', /needs read-only/],
 ]) {
 	test(`refuses a skill with ${what}`, () => {
@@ -191,6 +193,24 @@ for (const [what, front, expected] of [
 		assert.equal(fs.existsSync(rulesFile), false)
 	})
 }
+
+test('refuses an unquoted description that YAML would misread', () => {
+	const starts = [...'[{@`*&!|>\'%#'].map((character) => ` ${character}x`)
+	for (const value of [' Use when: x', ' Fixes issue #12', ' Fixes #12 # now', " 'it's broken'", 'Does x', ...starts]) {
+		warnings.length = 0
+		writeSkill('quality/alpha', `name: alpha\ndescription:${value}\nread-only: false`)
+		assert.equal(install(place), false, value)
+		assert.ok(warnings.includes('WARNING: alpha: description needs double quotes'), value)
+	}
+})
+
+test('accepts a quoted description with any character, and a plain one with none that YAML reads', () => {
+	for (const value of ['"Use when: x #1"', '"[beta] x"', "'Use when: it''s \"x\" #1'", 'Use for a:b, c#d and /x [y].', `"${'x'.repeat(1024)}"`]) {
+		writeSkill('quality/alpha', `name: alpha\ndescription: ${value}\nread-only: false`)
+		install(place)
+		assert.deepEqual(warnings, [], value)
+	}
+})
 
 for (const [what, folder, expected] of [
 	['capitals', 'quality/Beta', /Beta: name must be lowercase/],
@@ -204,7 +224,9 @@ for (const [what, folder, expected] of [
 	})
 }
 
-test('refuses a skill whose body is over the line limit', () => {
+test('refuses a skill whose body is over the line limit, not counting blank lines at the end', () => {
+	write(path.join(place.repo, 'quality', 'alpha', 'SKILL.md'), `---\n${goodFront('alpha')}\n---\n${'line\n'.repeat(500)}\n\n`)
+	assert.equal(install(place), true)
 	write(path.join(place.repo, 'quality', 'alpha', 'SKILL.md'), `---\n${goodFront('alpha')}\n---\n${'line\n'.repeat(501)}`)
 	assert.equal(install(place), false)
 	assert.match(warnings.join('\n'), /alpha: body is over 500 lines/)
@@ -232,6 +254,7 @@ test('accepts links and installed paths that resolve, and web links', () => {
 
 for (const [what, body] of [
 	['a link in a fenced block', '```md\n[label](./gone.md)\n\n[label](./gone.md)\n```'],
+	['a link in a fenced block that opens on a numbered step', '1. Copy it.\n2. ```md\n   [label](./gone.md)\n   ```\n3. Done.'],
 	['a link in inline code', 'Write `[label](./gone.md)` or ``[`x`](./gone.md)``.'],
 	['links with any URL scheme', '[a](obsidian://open) [b](HTTPS://example.com/x.md) [c](tel:555) [d](mailto:a@b.c)'],
 	['a link to an anchor, and one with a query or an anchor', '[a](#part) [b](./my%20ref.md?plain=1) [c](my%20ref.md#part "title")'],
@@ -257,6 +280,19 @@ test('refuses a broken link in every form, also beside code', () => {
 	}
 })
 
+for (const [what, body] of [
+	...['-', '*', '+', '1.', '  12)'].map((marker) => [`a fence that opens after ${marker}`, `${marker} \`\`\`sh\n  ls\n  \`\`\`\n\nRead [a](./gone.md).`]),
+	['stray backticks in list items', '- the ` key\n- read [a](./gone.md)\n- another ` key'],
+	['stray backticks in table rows', '| a |\n| --- |\n| ` |\n| [a](./gone.md) |\n| ` |'],
+	['stray backticks in headings', '# the ` key\nread [a](./gone.md)\n# a ` b'],
+]) {
+	test(`refuses a broken link beside ${what}`, () => {
+		write(path.join(place.repo, 'quality', 'alpha', 'SKILL.md'), `---\n${goodFront('alpha')}\n---\n\n${body}\n`)
+		assert.equal(install(place), false)
+		assert.match(warnings.join('\n'), /points at \.\/gone\.md, which does not exist/)
+	})
+}
+
 test('accepts a name in quotes', () => {
 	for (const quote of ['"', "'"]) {
 		writeSkill('quality/alpha', `name: ${quote}alpha${quote}\ndescription: x\nread-only: false`)
@@ -277,6 +313,23 @@ test('refuses a playbook with no row in its skill, and a row with no playbook', 
 	assert.equal(install(place), true)
 })
 
+test('a playbook row names its file in full, and a table in a fenced block routes nowhere', () => {
+	const skill = path.join(place.repo, 'stack')
+	const table = (...names) => `| Task | File |\n| --- | --- |\n${names.map((name) => `| x | \`${name}\` |\n`).join('')}`
+	const writeBody = (body) => write(path.join(skill, 'SKILL.md'), `---\n${goodFront('stack')}\n---\n\n${body}`)
+	for (const name of ['bug_fix', 'Bug.v2', 'plain']) write(path.join(skill, 'playbooks', `${name}.md`), 'steps')
+
+	writeBody(`${table('bug_fix', 'Bug.v2', 'plain.md')}\n\`\`\`md\n${table('example')}\`\`\`\n`)
+	install(place)
+	assert.deepEqual(warnings, [])
+
+	writeBody(`${table('bug_fix', 'bug.v2', 'gone_one.md')}\n\`\`\`md\n${table('plain')}\`\`\`\n`)
+	assert.equal(install(place), false)
+	for (const problem of ['playbooks/Bug.v2.md has no row', 'playbooks/plain.md has no row', 'routes to playbooks/bug.v2.md', 'routes to playbooks/gone_one.md']) {
+		assert.ok(warnings.some((line) => line.includes(problem)), problem)
+	}
+})
+
 test('refuses a skill the README has no row for, when there is a README', () => {
 	write(path.join(place.repo, 'README.md'), '[stack](./stack/SKILL.md)\n')
 	assert.equal(install(place), false)
@@ -285,6 +338,27 @@ test('refuses a skill the README has no row for, when there is a README', () => 
 	assert.equal(install(place), true)
 	write(path.join(place.repo, 'README.md'), '[stack](./stack/SKILL.md) [alpha](./quality/alpha/SKILL.md#usage)\n')
 	assert.equal(install(place), true)
+})
+
+test('refuses a README row that links where the skill used to be, or a skill that is gone', () => {
+	const readme = path.join(place.repo, 'README.md')
+	write(readme, '[stack](./stack/SKILL.md) [alpha](./old/alpha/SKILL.md)\n')
+	assert.equal(install(place), false)
+	assert.match(warnings.join('\n'), /alpha: no row in README\.md/)
+	assert.match(warnings.join('\n'), /README\.md points at \.\/old\/alpha\/SKILL\.md, which does not exist/)
+
+	warnings.length = 0
+	write(readme, '[stack](./stack/SKILL.md) [alpha](./quality/alpha/SKILL.md) [gone](./quality/gone/SKILL.md)\n')
+	assert.equal(install(place), false)
+	assert.match(warnings.join('\n'), /README\.md points at \.\/quality\/gone\/SKILL\.md, which does not exist/)
+})
+
+test('accepts a README row in any form of link to the skill', () => {
+	for (const link of ['quality/alpha/SKILL.md', '<./quality/alpha/SKILL.md>', './quality/alpha/SKILL.md "title"', 'https://github.com/x/y/blob/main/quality/alpha/SKILL.md']) {
+		write(path.join(place.repo, 'README.md'), `[stack](./stack/SKILL.md) [alpha](${link})\n`)
+		install(place)
+		assert.deepEqual(warnings, [], link)
+	}
 })
 
 test('refuses a skill with no frontmatter', () => {

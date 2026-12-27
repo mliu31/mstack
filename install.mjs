@@ -3,13 +3,17 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { unescape } from 'node:querystring'
-import { PRIVATE_FOLDER, readFrontmatter, registrations } from './mstack/scripts/hooks.mjs'
+import { PRIVATE_FOLDER, registrations } from './mstack/scripts/hooks.mjs'
 
 // Every installed copy is found by this text, by older installers too, so it never changes.
 const HOOK_MARKER = '# mstack-update'
 const NAME_LIMIT = 64
 const DESCRIPTION_LIMIT = 1024
 const BODY_LINE_LIMIT = 500
+const BLOCK_SCALAR = /^[>|][-+]?$/
+const CONTINUED_DESCRIPTION = /^description:.*\n\s*[ \t]\S/m
+const QUOTED = /^("|'([^']|'')*'$)/
+const MISREAD_UNQUOTED = /^[[{@`*&!|>'%#]|: | #/
 
 const UPDATE = { event: 'SessionStart', matcher: 'startup|resume', script: 'update.mjs', timeout: 30 }
 const RULES = 'mstack/scripts/hooks.mjs'
@@ -91,28 +95,48 @@ export function findProblems(skills, repo) {
 		...skills.flatMap(problemsIn),
 		...skills.flatMap((dir) => brokenReferences(dir, skills)),
 		...skills.flatMap(unlistedPlaybooks),
-		...missingFromReadme(names, repo),
+		...problemsInReadme(skills, repo),
 	]
 }
+
+// A SKILL.md's frontmatter as a reader of its raw one-line values, its text, and the body under it. Null with no frontmatter.
+function readFrontmatter(text) {
+	const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/)
+	const end = lines.indexOf('---', 1)
+	if (lines[0] !== '---' || end === -1) return null
+	const front = lines.slice(1, end)
+	return {
+		text: front.join('\n'),
+		field: (key) => front.find((line) => line.startsWith(`${key}:`))?.slice(key.length + 1).trim() ?? '',
+		body: lines.slice(end + 1).join('\n'),
+	}
+}
+
+const withoutQuotes = (value) => value.replace(/^(["'])(.*)\1$/, '$2')
 
 function problemsIn(dir) {
 	const folder = path.basename(dir)
 	const front = readFrontmatter(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8'))
 	if (!front) return [`${folder}: no frontmatter`]
 
-	const { field, body } = front
-	const name = field('name').replace(/^(["'])(.*)\1$/, '$2')
+	const { field, text, body } = front
+	const name = withoutQuotes(field('name'))
 	const description = field('description')
+	const { length } = withoutQuotes(description)
+	const isOneLine = !BLOCK_SCALAR.test(description) && !CONTINUED_DESCRIPTION.test(text)
 	const problems = []
 	if (name !== folder) problems.push(`frontmatter name '${name}' does not match folder`)
 	if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(folder) || folder.length > NAME_LIMIT) {
 		problems.push(`name must be lowercase letters, digits and single hyphens, at most ${NAME_LIMIT} characters`)
 	}
 	if (/claude|anthropic/.test(folder)) problems.push("name must not contain 'claude' or 'anthropic'")
-	if (description.length > DESCRIPTION_LIMIT) problems.push(`description is ${description.length} characters; the limit is ${DESCRIPTION_LIMIT}`)
-	if (/^[>|][-+]?$/.test(description)) problems.push('description must be on one line')
+	if (length > DESCRIPTION_LIMIT) problems.push(`description is ${length} characters; the limit is ${DESCRIPTION_LIMIT}`)
+	if (!isOneLine) problems.push('description must be on one line')
 	else if (/[<>]/.test(description)) problems.push('description has an angle bracket; write [arg], not <arg>')
-	if (body.split('\n').length > BODY_LINE_LIMIT) problems.push(`body is over ${BODY_LINE_LIMIT} lines; move detail into a reference file`)
+	if (isOneLine && !QUOTED.test(description) && (MISREAD_UNQUOTED.test(description) || /^description:\S/m.test(text))) {
+		problems.push('description needs double quotes')
+	}
+	if (body.trimEnd().split('\n').length > BODY_LINE_LIMIT) problems.push(`body is over ${BODY_LINE_LIMIT} lines; move detail into a reference file`)
 	if (!/^(true|false)$/.test(field('read-only'))) problems.push('needs read-only: true or false')
 	if (!description) problems.push('no description')
 	// Claude Code silently drops all the frontmatter when an unescaped " breaks its YAML.
@@ -126,15 +150,26 @@ function problemsIn(dir) {
 	return problems.map((problem) => `${folder}: ${problem}`)
 }
 
-const FENCED_CODE = /^[ \t>]*(`{3,}(?!.*`)|~{3,})[\s\S]*?(^[ \t>]*\1[`~]*[ \t]*$|(?![\s\S]))/gm
-const INLINE_CODE = /(?<!`)(`+)(?!`)((?!\n\s*\n)[\s\S])*?(?<!`)\1(?!`)/g
-const withoutCode = (markdown) => markdown.replace(FENCED_CODE, '').replace(INLINE_CODE, '')
+const FENCED_CODE = /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(`{3,}(?!.*`)|~{3,})[\s\S]*?(^[ \t>]*\1[`~]*[ \t]*$|(?![\s\S]))/gm
+const INLINE_CODE = /(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/g
+const withoutFences = (markdown) => markdown.replace(FENCED_CODE, '')
+const withoutCode = (markdown) => withoutFences(markdown).replace(INLINE_CODE, '')
 
 // The file a markdown link names, or '' for one that names no file in the repo: a URL, an anchor, a path from ~ or /.
 function linkedFile(written) {
 	const target = written.replace(/^<(.*)>$/, '$1').replace(/[?#].*$/, '')
 	return /^([a-z][a-z\d+.-]*:|[~/])/i.test(target) ? '' : unescape(target)
 }
+
+function linksIn(file) {
+	const text = withoutCode(fs.readFileSync(file, 'utf8'))
+	return [...text.matchAll(/\]\((<[^>\n]*>|([^()\s]|\([^()\s]*\))+)/g)].map((match) => ({
+		written: match[1],
+		target: path.resolve(path.dirname(file), linkedFile(match[1])),
+	}))
+}
+
+const leadsNowhere = ({ target }) => !target || !fs.existsSync(target)
 
 // A rename or a deleted file leaves these behind: a relative link, or an installed path, that leads nowhere.
 function brokenReferences(dir, skills) {
@@ -143,16 +178,12 @@ function brokenReferences(dir, skills) {
 		.filter((file) => file.endsWith('.md'))
 		.flatMap((file) => {
 			const text = fs.readFileSync(file, 'utf8')
-			const links = [...withoutCode(text).matchAll(/\]\((<[^>\n]*>|([^()\s]|\([^()\s]*\))+)/g)].map((match) => ({
-				written: match[1],
-				target: path.resolve(path.dirname(file), linkedFile(match[1])),
-			}))
 			const paths = [...text.matchAll(/~\/\.claude\/skills\/([a-z0-9-]+)\/([\w./-]*\w)/g)].map((match) => ({
 				written: match[0],
 				target: installed.has(match[1]) ? path.join(installed.get(match[1]), match[2]) : null,
 			}))
-			return [...links, ...paths]
-				.filter(({ target }) => !target || !fs.existsSync(target))
+			return [...linksIn(file), ...paths]
+				.filter(leadsNowhere)
 				.map(({ written }) => `${path.basename(dir)}: ${path.relative(dir, file)} points at ${written}, which does not exist`)
 		})
 }
@@ -162,21 +193,26 @@ function unlistedPlaybooks(dir) {
 	const folder = path.join(dir, 'playbooks')
 	if (!fs.existsSync(folder)) return []
 	const files = fs.readdirSync(folder).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -'.md'.length))
-	const text = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8')
+	const text = withoutFences(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8'))
 	const tables = [...text.matchAll(/^\|(?:.*\|)?[ \t]*File[ \t]*\|[ \t]*\r?\n((?:\|.*\r?\n?)*)/gm)].map((match) => match[1])
-	const rows = tables.flatMap((table) => [...table.matchAll(/\|\s*`([a-z0-9-]+)`\s*\|\s*$/gm)].map((match) => match[1]))
+	const rows = tables.flatMap((table) => [...table.matchAll(/\|\s*`([^`\s|]+?)(?:\.md)?`\s*\|\s*$/gm)].map((match) => match[1]))
 	return [
 		...files.filter((name) => !rows.includes(name)).map((name) => `playbooks/${name}.md has no row in SKILL.md`),
 		...rows.filter((name) => !files.includes(name)).map((name) => `SKILL.md routes to playbooks/${name}.md, which does not exist`),
 	].map((problem) => `${path.basename(dir)}: ${problem}`)
 }
 
-function missingFromReadme(names, repo) {
+function problemsInReadme(skills, repo) {
 	const readme = path.join(repo, 'README.md')
 	if (!fs.existsSync(readme)) return []
-	const text = fs.readFileSync(readme, 'utf8')
-	const isLinked = (name) => [')', '#'].some((end) => text.includes(`/${name}/SKILL.md${end}`))
-	return names.filter((name) => !isLinked(name)).map((name) => `${name}: no row in README.md; add one that links its SKILL.md`)
+	const links = linksIn(readme)
+	const pathInRepo = (dir) => `/${path.relative(repo, dir).replaceAll(path.sep, '/')}/SKILL.md`
+	// By the text, not the file it leads to, so that a row may link the skill's page on GitHub.
+	const isLinked = (dir) => links.some(({ written }) => `/${unescape(written)}`.includes(pathInRepo(dir)))
+	return [
+		...skills.filter((dir) => !isLinked(dir)).map((dir) => `${path.basename(dir)}: no row in README.md; add one that links its SKILL.md`),
+		...links.filter(leadsNowhere).map(({ written }) => `README.md points at ${written}, which does not exist`),
+	]
 }
 
 function filesUnder(dir) {
