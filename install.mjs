@@ -2,9 +2,19 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { unescape } from 'node:querystring'
+import { PRIVATE_FOLDER, readFrontmatter, registrations } from './mstack/scripts/hooks.mjs'
 
+// Every installed copy is found by this text, by older installers too, so it never changes.
 const HOOK_MARKER = '# mstack-update'
-const PRIVATE_FOLDER = 'yours'
+const NAME_LIMIT = 64
+const DESCRIPTION_LIMIT = 1024
+const BODY_LINE_LIMIT = 500
+
+const UPDATE = { event: 'SessionStart', matcher: 'startup|resume', script: 'update.mjs', timeout: 30 }
+const RULES = 'mstack/scripts/hooks.mjs'
+// Codex gets the updater only: hooks.mjs reads Claude Code's event shapes and tool names.
+const CLAUDE_HOOKS = [UPDATE, ...registrations.map((registration) => ({ ...registration, script: RULES, timeout: 10 }))]
 
 const thisMachine = () => ({
 	home: os.homedir(),
@@ -17,33 +27,29 @@ const pathsOf = (platform) => (platform === 'win32' ? path.win32 : path.posix)
 
 function targetsOf({ home, codexHome }) {
 	const claude = path.join(home, '.claude')
-	const harnesses = [{ skillsDir: path.join(claude, 'skills'), hookFile: path.join(claude, 'settings.json') }]
+	const harnesses = [{ skillsDir: path.join(claude, 'skills'), hookFile: path.join(claude, 'settings.json'), hooks: CLAUDE_HOOKS }]
 	if (fs.existsSync(codexHome)) {
-		harnesses.push({ skillsDir: path.join(home, '.agents', 'skills'), hookFile: path.join(codexHome, 'hooks.json') })
+		harnesses.push({ skillsDir: path.join(home, '.agents', 'skills'), hookFile: path.join(codexHome, 'hooks.json'), hooks: [UPDATE] })
 	}
-	return { harnesses, agentsDir: path.join(claude, 'agents'), rulesFile: path.join(claude, 'rules', 'mstack.md') }
+	return { harnesses, rulesFile: path.join(claude, 'rules', 'mstack.md') }
 }
 
 export function install(place) {
-	const { harnesses, agentsDir, rulesFile } = targetsOf(place)
+	const { harnesses, rulesFile } = targetsOf(place)
 	for (const { skillsDir } of harnesses) removeLinks(skillsDir, place, (link) => !isSkill(link))
 
 	const skills = findSkills(place.repo)
-	const problems = findProblems(skills)
+	const problems = findProblems(skills, place.repo)
 	if (problems.length) {
 		for (const problem of problems) warn(problem)
 		console.warn('Fix the problems above, then rerun.')
 		return false
 	}
 
-	for (const { skillsDir, hookFile } of harnesses) {
+	for (const { skillsDir, hookFile, hooks } of harnesses) {
 		linkSkills(skills, skillsDir, place)
-		if (replaceOurHook(hookFile, hookCommand(place))) console.log(`hooked update.mjs into ${hookFile}`)
+		if (replaceOurHooks(hookFile, hooks, place)) console.log(`registered ${hooks.length} hooks in ${hookFile}`)
 	}
-
-	fs.mkdirSync(agentsDir, { recursive: true })
-	for (const agent of agentFiles(place.repo)) fs.copyFileSync(path.join(place.repo, 'agents', agent), path.join(agentsDir, agent))
-	console.log(`copied agents into ${agentsDir} (a session already open loads new ones after a restart)`)
 
 	fs.mkdirSync(path.dirname(rulesFile), { recursive: true })
 	fs.writeFileSync(rulesFile, rulesText(place))
@@ -52,21 +58,19 @@ export function install(place) {
 }
 
 export function uninstall(place) {
-	const { harnesses, agentsDir, rulesFile } = targetsOf(place)
+	const { harnesses, rulesFile } = targetsOf(place)
 	for (const { skillsDir, hookFile } of harnesses) {
 		removeLinks(skillsDir, place, () => true)
-		replaceOurHook(hookFile, null)
+		replaceOurHooks(hookFile, [], place)
 	}
-	for (const agent of agentFiles(place.repo)) fs.rmSync(path.join(agentsDir, agent), { force: true })
 	fs.rmSync(rulesFile, { force: true })
 	console.log('mstack uninstalled.')
 }
 
 const warn = (message) => console.warn(`WARNING: ${message}`)
 const isSkill = (dir) => fs.existsSync(path.join(dir, 'SKILL.md'))
-const agentFiles = (repo) => fs.readdirSync(path.join(repo, 'agents')).filter((name) => name.endsWith('.md'))
 
-function findSkills(repo) {
+export function findSkills(repo) {
 	return foldersIn(repo)
 		.filter((dir) => path.basename(dir) !== PRIVATE_FOLDER)
 		.flatMap((dir) => (isSkill(dir) ? [dir] : foldersIn(dir).filter(isSkill)))
@@ -79,23 +83,36 @@ function foldersIn(dir) {
 		.map((entry) => path.join(dir, entry.name))
 }
 
-function findProblems(skills) {
+export function findProblems(skills, repo) {
 	const names = skills.map((dir) => path.basename(dir))
 	const duplicates = new Set(names.filter((name, i) => names.indexOf(name) !== i))
-	return [...[...duplicates].map((name) => `duplicate skill name: ${name}`), ...skills.flatMap(problemsIn)]
+	return [
+		...[...duplicates].map((name) => `duplicate skill name: ${name}`),
+		...skills.flatMap(problemsIn),
+		...skills.flatMap((dir) => brokenReferences(dir, skills)),
+		...skills.flatMap(unlistedPlaybooks),
+		...missingFromReadme(names, repo),
+	]
 }
 
 function problemsIn(dir) {
 	const folder = path.basename(dir)
-	const text = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8').replaceAll('\r\n', '\n')
-	const front = text.match(/^---\n([\s\S]*?\n)---(\n|$)/)?.[1]
+	const front = readFrontmatter(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8'))
 	if (!front) return [`${folder}: no frontmatter`]
 
-	const field = (key) => front.match(new RegExp(`^${key}:(.*)$`, 'm'))?.[1].trim() ?? ''
-	const name = field('name')
+	const { field, body } = front
+	const name = field('name').replace(/^(["'])(.*)\1$/, '$2')
 	const description = field('description')
 	const problems = []
 	if (name !== folder) problems.push(`frontmatter name '${name}' does not match folder`)
+	if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(folder) || folder.length > NAME_LIMIT) {
+		problems.push(`name must be lowercase letters, digits and single hyphens, at most ${NAME_LIMIT} characters`)
+	}
+	if (/claude|anthropic/.test(folder)) problems.push("name must not contain 'claude' or 'anthropic'")
+	if (description.length > DESCRIPTION_LIMIT) problems.push(`description is ${description.length} characters; the limit is ${DESCRIPTION_LIMIT}`)
+	if (/^[>|][-+]?$/.test(description)) problems.push('description must be on one line')
+	else if (/[<>]/.test(description)) problems.push('description has an angle bracket; write [arg], not <arg>')
+	if (body.split('\n').length > BODY_LINE_LIMIT) problems.push(`body is over ${BODY_LINE_LIMIT} lines; move detail into a reference file`)
 	if (!/^(true|false)$/.test(field('read-only'))) problems.push('needs read-only: true or false')
 	if (!description) problems.push('no description')
 	// Claude Code silently drops all the frontmatter when an unescaped " breaks its YAML.
@@ -107,6 +124,59 @@ function problemsIn(dir) {
 		problems.push(`hardcodes ~/mstack; point at the repo path in ~/.claude/rules/mstack.md instead: ${hardcoded.join(', ')}`)
 	}
 	return problems.map((problem) => `${folder}: ${problem}`)
+}
+
+const FENCED_CODE = /^[ \t>]*(`{3,}(?!.*`)|~{3,})[\s\S]*?(^[ \t>]*\1[`~]*[ \t]*$|(?![\s\S]))/gm
+const INLINE_CODE = /(?<!`)(`+)(?!`)((?!\n\s*\n)[\s\S])*?(?<!`)\1(?!`)/g
+const withoutCode = (markdown) => markdown.replace(FENCED_CODE, '').replace(INLINE_CODE, '')
+
+// The file a markdown link names, or '' for one that names no file in the repo: a URL, an anchor, a path from ~ or /.
+function linkedFile(written) {
+	const target = written.replace(/^<(.*)>$/, '$1').replace(/[?#].*$/, '')
+	return /^([a-z][a-z\d+.-]*:|[~/])/i.test(target) ? '' : unescape(target)
+}
+
+// A rename or a deleted file leaves these behind: a relative link, or an installed path, that leads nowhere.
+function brokenReferences(dir, skills) {
+	const installed = new Map(skills.map((skill) => [path.basename(skill), skill]))
+	return filesUnder(dir)
+		.filter((file) => file.endsWith('.md'))
+		.flatMap((file) => {
+			const text = fs.readFileSync(file, 'utf8')
+			const links = [...withoutCode(text).matchAll(/\]\((<[^>\n]*>|([^()\s]|\([^()\s]*\))+)/g)].map((match) => ({
+				written: match[1],
+				target: path.resolve(path.dirname(file), linkedFile(match[1])),
+			}))
+			const paths = [...text.matchAll(/~\/\.claude\/skills\/([a-z0-9-]+)\/([\w./-]*\w)/g)].map((match) => ({
+				written: match[0],
+				target: installed.has(match[1]) ? path.join(installed.get(match[1]), match[2]) : null,
+			}))
+			return [...links, ...paths]
+				.filter(({ target }) => !target || !fs.existsSync(target))
+				.map(({ written }) => `${path.basename(dir)}: ${path.relative(dir, file)} points at ${written}, which does not exist`)
+		})
+}
+
+// A skill that keeps playbooks routes to them from a table whose last column, File, is the file's name in backticks.
+function unlistedPlaybooks(dir) {
+	const folder = path.join(dir, 'playbooks')
+	if (!fs.existsSync(folder)) return []
+	const files = fs.readdirSync(folder).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -'.md'.length))
+	const text = fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8')
+	const tables = [...text.matchAll(/^\|(?:.*\|)?[ \t]*File[ \t]*\|[ \t]*\r?\n((?:\|.*\r?\n?)*)/gm)].map((match) => match[1])
+	const rows = tables.flatMap((table) => [...table.matchAll(/\|\s*`([a-z0-9-]+)`\s*\|\s*$/gm)].map((match) => match[1]))
+	return [
+		...files.filter((name) => !rows.includes(name)).map((name) => `playbooks/${name}.md has no row in SKILL.md`),
+		...rows.filter((name) => !files.includes(name)).map((name) => `SKILL.md routes to playbooks/${name}.md, which does not exist`),
+	].map((problem) => `${path.basename(dir)}: ${problem}`)
+}
+
+function missingFromReadme(names, repo) {
+	const readme = path.join(repo, 'README.md')
+	if (!fs.existsSync(readme)) return []
+	const text = fs.readFileSync(readme, 'utf8')
+	const isLinked = (name) => [')', '#'].some((end) => text.includes(`/${name}/SKILL.md${end}`))
+	return names.filter((name) => !isLinked(name)).map((name) => `${name}: no row in README.md; add one that links its SKILL.md`)
 }
 
 function filesUnder(dir) {
@@ -157,25 +227,26 @@ export function isInside(target, repo, platform) {
 
 // The marker is a comment to bash and PowerShell, and an argument update.mjs ignores to cmd.
 // Forward slashes, because Claude Code on Windows may run the hook in Git Bash.
-export function hookCommand({ repo, platform }) {
-	const script = pathsOf(platform).join(repo, 'update.mjs')
-	const portable = platform === 'win32' ? script.replaceAll('\\', '/') : script
+export function hookCommand({ repo, platform }, script = UPDATE.script) {
+	const file = pathsOf(platform).join(repo, ...script.split('/'))
+	const portable = platform === 'win32' ? file.replaceAll('\\', '/') : file
 	return `node "${portable.replace(/[\\"$`]/g, '\\$&')}" ${HOOK_MARKER}`
 }
 
-function replaceOurHook(file, newCommand) {
+function replaceOurHooks(file, hooks, place) {
 	const settings = readSettings(file)
 	if (!settings) return false
 
-	const groups = (settings.hooks?.SessionStart ?? []).map(withoutOurHook).filter((group) => group !== null)
-	if (newCommand) groups.push({ matcher: 'startup|resume', hooks: [{ type: 'command', command: newCommand, timeout: 30 }] })
-
-	if (groups.length) {
-		settings.hooks = { ...settings.hooks, SessionStart: groups }
-	} else if (settings.hooks) {
-		delete settings.hooks.SessionStart
-		if (!Object.keys(settings.hooks).length) delete settings.hooks
+	const byEvent = Object.fromEntries(
+		Object.entries(settings.hooks ?? {}).map(([event, groups]) => [event, groups.map(withoutOurHook).filter((group) => group !== null)]),
+	)
+	for (const { event, matcher, script, timeout, ...rest } of hooks) {
+		const handler = { type: 'command', ...rest, command: hookCommand(place, script), timeout }
+		;(byEvent[event] ??= []).push(matcher ? { matcher, hooks: [handler] } : { hooks: [handler] })
 	}
+	const kept = Object.entries(byEvent).filter(([event, groups]) => groups.length || settings.hooks[event]?.length === 0)
+	if (kept.length) settings.hooks = Object.fromEntries(kept)
+	else delete settings.hooks
 
 	if (!Object.keys(settings).length) {
 		fs.rmSync(file, { force: true })
@@ -192,18 +263,18 @@ function readSettings(file) {
 	try {
 		settings = JSON.parse(fs.readFileSync(file, 'utf8'))
 	} catch {
-		warn(`${file} is not valid JSON, so the update hook was left as it was`)
+		warn(`${file} is not valid JSON, so the hooks were left as they were`)
 		return null
 	}
 	const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
-	if (isObject(settings) && isObject(settings.hooks ?? {}) && Array.isArray(settings.hooks?.SessionStart ?? [])) return settings
-	warn(`${file} has an unexpected shape, so the update hook was left as it was`)
+	if (isObject(settings) && isObject(settings.hooks ?? {}) && Object.values(settings.hooks ?? {}).every(Array.isArray)) return settings
+	warn(`${file} has an unexpected shape, so the hooks were left as they were`)
 	return null
 }
 
 function withoutOurHook(group) {
 	if (!Array.isArray(group?.hooks)) return group
-	const hooks = group.hooks.filter((hook) => !String(hook?.command).includes(HOOK_MARKER))
+	const hooks = group.hooks.filter((hook) => !String(hook?.command).trimEnd().endsWith(HOOK_MARKER))
 	if (hooks.length === group.hooks.length) return group
 	return hooks.length ? { ...group, hooks } : null
 }

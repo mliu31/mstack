@@ -1,6 +1,6 @@
 ---
 name: polish
-description: Closed-loop UI polish for any app or website. Fix what the user names on one screen or flow, check it on the real app, and run the ui-critic until it passes, then hand back once. Use when the user types /polish [screen or flow] [notes].
+description: Closed-loop UI polish for any app or website. Fix what the user names on one screen or flow, check it on the real app, and run the UI critic until it passes, then hand back once. Use when the user types /polish [screen or flow] [notes].
 argument-hint: "[screen or flow] [notes]"
 read-only: false
 ---
@@ -14,7 +14,7 @@ The argument names what to polish (for example "Checkout, after the cart") and m
 - Read the project's `CLAUDE.md` (or `AGENTS.md`). It says where the app runs, whose data to use, the widths to check, the design rules and what the user has settled. Its rules win over anything here. What it doesn't say, work out from the code:
   - **Address:** the project's own dev command. Start it if it isn't running.
   - **Widths:** 1280, 900 and 375.
-  - **Design rules:** the app's existing screens and style tokens, and the principles at the end of the `ui-critic` agent.
+  - **Design rules:** the app's existing screens and style tokens, and the principles at the end of `~/.claude/skills/mstack/references/ui-critic.md`.
 - Check no other session is editing the same files. Shared scripts and stylesheets are the usual clash. Use `mcp__ccd_session_mgmt__list_sessions` and look for one that is working in this folder. If one is, edit nothing, but don't stop: do step 2, prepare the options in step 3 if there is a choice to make, and hand back the list of what you will fix, saying which session you are waiting for.
 - Open the flow in the real app in the browser. Find the code behind it.
 
@@ -56,7 +56,7 @@ A stand-in is a small script you run inside the real app, in the browser's JavaS
 
 ## 6. Critic loop
 
-Start one `ui-critic` agent. It runs on Opus; don't pass another model. Tell it:
+Start the UI critic as step 2 of the Adversarial review playbook in **mstack** does, `~/.claude/skills/mstack/playbooks/adversarial-review.md`. Tell it:
 - the goal, in the user's own words;
 - where the app runs and the widths to check;
 - the screens and states to check, and how to reach any stand-ins;

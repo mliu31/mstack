@@ -31,7 +31,7 @@ Drop this conversation's row. Its title is this conversation's title or first me
 
 Run **swarm** in slices with `general-purpose` readers on `sonnet`, at most 10. Walk down the list and give each session its own reader until those sessions hold 80% of the window's tokens. Pack the rest about 6 to a reader. A fork and its parent go to one reader. If 10 readers cannot cover the window, cut from the cheap end and report how many sessions went unread.
 
-Each brief opens with the `worker.md` line **mstack** requires, lists its sessions as the header line plus their rows from step 1, and then says:
+Each brief lists its sessions as the header line plus their rows from step 1, and then says:
 
 ```
 Goal: find where these sessions spent effort that a better skill, playbook, or rule would have saved. Propose nothing to the user and edit nothing.

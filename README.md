@@ -28,6 +28,7 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [trace-forensics](./mstack/playbooks/trace-forensics.md) | a profile, heap snapshot, or trace already captured. ends in a cited diagnosis. |
 | [feature](./mstack/playbooks/feature.md) | new behavior, built from a named data shape and verified on the real app. |
 | [refactoring](./mstack/playbooks/refactoring.md) | better structure, same behavior. kept only if it's easier to read. |
+| [adversarial-review](./mstack/playbooks/adversarial-review.md) | two fresh critics, one reading [the code](./mstack/references/code-critic.md) as a picky engineer and one looking at [the screen](./mstack/references/ui-critic.md) as the user. you fix what they fail. |
 | [prototype](./mstack/playbooks/prototype.md) | throwaway variants that settle a design or behavior question. |
 | [visual-parity](./mstack/playbooks/visual-parity.md) | a migration that must look pixel-identical, checked by image diff. |
 | [eval](./mstack/playbooks/eval.md) | a blinded test of whether a skill or prompt change helps. |
@@ -38,7 +39,7 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [session-pickup](./mstack/playbooks/session-pickup.md) | an earlier session continued, not redone. |
 | [pause-safely](./mstack/playbooks/pause-safely.md) | stop and leave a resume note. |
 
-every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, so your rules reach it.
+a hook puts [`worker.md`](./mstack/worker.md) at the start of every subagent, so your rules reach it.
 
 ### skills
 
@@ -49,8 +50,10 @@ every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, 
 | [`/figure-it-out`](./workflows/figure-it-out/SKILL.md)         | the work is big or ambiguous and no playbook fits. plans its own phases. |           |
 | [`/prove-it`](./quality/prove-it/SKILL.md)                     | you changed code. runs the real app, then an adversary tries to break it. |           |
 | [`/interrogate`](./quality/interrogate/SKILL.md)               | you want adversaries to break a change. proven findings only.         |           |
+| [`/pyramid-audit`](./quality/pyramid-audit/SKILL.md)           | work is starting in a repo. recommends what to add at each layer of the pyramid, before any code. |           |
 | [`/correct`](./quality/correct/SKILL.md)                       | agents keep making the same mistake. makes it impossible.             |           |
 | [`/no-comments`](./quality/no-comments/SKILL.md)               | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |           |
+| [`/no-prose`](./quality/no-prose/SKILL.md)                     | the rules you wrote for agents keep growing. turns the checkable ones into checks and prunes the rest. |           |
 | [`/typescript-best-practices`](./quality/typescript-best-practices/SKILL.md) | you're touching `.ts` or `.tsx`. loads on its own. | yes       |
 | [`/polish`](./design/polish/SKILL.md)                          | a screen needs to look right. fixes it on the real app until the critic passes. |           |
 | [`/extract-taste`](./design/extract-taste/SKILL.md)            | you want a style captured from a site, image, or app. by julien thibeaut. |           |
@@ -72,10 +75,6 @@ every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, 
 | [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session, or recent ones.       | yes       |
 | [`/refresh-skills`](./meta/refresh-skills/SKILL.md)            | you want every harness's recent chats swept for wasted effort, and the skills fixed. |           |
 
-### agents
-
-[`ui-critic`](./agents/ui-critic.md) is a strict design reviewer. `/polish` runs it, or ask for it by name.
-
 ### principles
 
 | principle | type | rule |
@@ -90,6 +89,7 @@ every subagent a playbook starts reads [`worker.md`](./mstack/worker.md) first, 
 | [elegance](./principles/principle-elegance/SKILL.md) | engineering | the code's shape matches the problem's. data shape first. |
 | [elon](./principles/principle-elon/SKILL.md) | engineering | question, delete, simplify, accelerate, automate. in that order. |
 | [redesign-from-first-principles](./principles/principle-redesign-from-first-principles/SKILL.md) | engineering | build in a new requirement as if it was always there. |
+| [encode-lessons-in-structure](./principles/principle-encode-lessons-in-structure/SKILL.md) | engineering | a lesson learned twice becomes a check, not another instruction. |
 
 all principles are read-only.
 
@@ -109,9 +109,19 @@ on a mac, linux or windows, from the repo's folder. it needs [node](https://node
 node install.mjs
 ```
 
-links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. when codex is on the machine, it links the skills into `~/.agents/skills/` too. rerun after adding, renaming, or removing a skill, or editing an agent. `node install.mjs --uninstall` undoes it.
+links every skill into `~/.claude/skills/`, live. when codex is on the machine, it links the skills into `~/.agents/skills/` too. rerun after adding, renaming, or removing a skill. `node install.mjs --uninstall` undoes it.
 
-it also registers [`update.mjs`](./update.mjs) as a session-start hook in `~/.claude/settings.json` and `~/.codex/hooks.json`. at the start of each session the hook fetches `origin/main`. if this checkout is on `main` and behind, it fast-forwards and reruns the installer. on another branch, or with local work in the way, it changes nothing and says so in one line. codex asks you to trust the hook once, under settings > hooks.
+it also registers hooks in `~/.claude/settings.json`, all running [`hooks.mjs`](./mstack/scripts/hooks.mjs). they hold the rules that used to be prose:
+
+| when | the hook |
+|---|---|
+| a session starts | puts your voice file in context. |
+| a subagent starts | puts `worker.md` in its context. |
+| an edit to a `read-only: true` skill | asks you first, showing the diff. |
+| the first code edit in a repo with no audit | refuses it until `/pyramid-audit` has run. |
+| a turn ends after a code edit | holds it open once until `/prove-it` records a verdict. |
+
+and it registers [`update.mjs`](./update.mjs) as a session-start hook there and in `~/.codex/hooks.json`. codex gets no other hook. at the start of each session the hook fetches `origin/main`. if this checkout is on `main` and behind, it fast-forwards and reruns the installer. on another branch, or with local work in the way, it changes nothing and says so in one line. codex asks you to trust the hook once, under settings > hooks.
 
 ## license
 

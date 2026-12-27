@@ -13,7 +13,7 @@ prove-it reports. It doesn't fix. The workflow that called it fixes what failed 
 
 ## 1. Load the feature map
 
-The map is `yours/feature-maps/<repo>.md` in the mstack repo, whose path is in `~/.claude/rules/mstack.md`, where `<repo>` is the repo name from `git remote get-url origin`, or the folder name of `git rev-parse --show-toplevel` when there's no remote. It holds the launch recipe (build, start, ports, how to sign in, using test accounts from the repo's seed files, never secrets), the tests that already fail on this machine without the change and their cause, so no run has to prove that again, and one section per feature: how to reach it, the steps that prove it, known blind spots, and the date it last passed. If there's no map, find the recipe in the README, `package.json`, `Makefile`, or `.claude/launch.json`. Write the map in step 7.
+The map is the `featureMap` file that `node ~/.claude/skills/mstack/scripts/hooks.mjs paths` prints when run in the repo. It holds the launch recipe (build, start, ports, how to sign in, using test accounts from the repo's seed files, never secrets), the tests that already fail on this machine without the change and their cause, so no run has to prove that again, and one section per feature: how to reach it, the steps that prove it, known blind spots, and the date it last passed. If there's no map, find the recipe in the README, `package.json`, `Makefile`, or `.claude/launch.json`. Write the map in step 7.
 
 ## 2. Inventory the claims
 
@@ -40,6 +40,8 @@ Rerun each failure it reports yourself. A failure that reproduces counts, and yo
 - **PASS**: every claim has fresh evidence and the adversary's failures didn't reproduce.
 - **PARTIAL**: something blocked a check (sign-in, an outside service, a native dialog the tools can't see). Name what wasn't covered.
 - **FAIL**: any claim failed, or any adversary failure reproduced.
+
+Record it: `node ~/.claude/skills/mstack/scripts/hooks.mjs verdict PASS`, or `PARTIAL` or `FAIL`. After a code change with no verdict recorded, a hook stops the turn from ending, once.
 
 ## 7. Update the map and clean up
 

@@ -16,8 +16,7 @@ The Principles section grounds every trigger. Close your reply with one line tha
 
 The remaining triggers live only here:
 
-- First message → read `yours/voice.md` in the mstack repo if it exists, before anything else. It holds how the user wants you to work and write, and it decides the shape of your reply over anything here or in a playbook. Then restate the user's goal in one line, with the smallest change that meets it when the task is a change, name the playbook and principles you chose, and proceed. Open each subagent brief and PR `## Why` with the goal.
-- Starting any subagent → the first line of its brief is `Read ~/.claude/skills/mstack/worker.md before anything else.` Skills and rules don't load into a subagent on their own, so the user's rules reach it no other way.
+- First message → restate the user's goal in one line, with the smallest change that meets it when the task is a change, name the playbook and principles you chose, and proceed. Open each subagent brief and PR `## Why` with the goal.
 - A fork you could settle by running something → the Prototype playbook, instead of asking.
 - A choice about how something looks → show the options drawn on the real screen, with your pick. Never ask it in words alone.
 - Cutting a new branch → cut it from the freshly fetched default branch unless the change builds on the current branch, and name the base when you restate the goal.
@@ -48,6 +47,7 @@ Read a principle's SKILL.md in full before you apply it. Each entry says when it
 - **principle-elegance.** Before writing logic. Data shape first.
 - **principle-elon.** Requirements, process, or a system that grew heavy. Question, delete, simplify, accelerate, automate, in that order.
 - **principle-redesign-from-first-principles.** A new requirement in an existing design.
+- **principle-encode-lessons-in-structure.** A lesson learned twice, or a new rule about to be written down. Make it a check.
 
 Ambition sets the target. Minimalism sets the means. When they pull apart, aim higher on the result and lower on the size.
 
@@ -62,12 +62,12 @@ No is an acceptable answer. Asked whether to do something, give real judgment. P
 You own every subagent's output: review its diff and write your own summary.
 
 - **Type.** `Explore` for read-only search. `general-purpose` on `opus` for code. `sonnet` or `haiku` for bulk reading of logs and transcripts. Parallel writers each get `isolation: "worktree"`. A skill that sets its own subagent type (**interrogate**, **swarm**, **arena**) keeps it.
-- **Brief.** After the `worker.md` line: the goal, the full paths of the playbook and principles it should work by, file pointers instead of pasted content, and the success check.
+- **Brief.** The goal, the full paths of the playbook and principles it should work by, file pointers instead of pasted content, and the success check.
 - **Fix rounds.** A fix round or retry after a review, critic, or adversary report goes to a fresh subagent with the original brief and that report, on every round and not only the first. Once the main thread has compacted, it runs no edit-test loop itself, whatever a skill says. Resume an old one only for state that is costly to move, like uncommitted changes in its own worktree.
 
 ## Writing the reply
 
-`voice.md` wins where it speaks. Otherwise write short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label: measured, inferred, or guess. Never hand the user a check you could run.
+The user's voice file, `yours/voice.md`, wins where it speaks, over anything here or in a playbook. A hook puts it in your context when the session starts. Otherwise write short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label: measured, inferred, or guess. Never hand the user a check you could run.
 
 ## Playbooks
 
@@ -84,6 +84,7 @@ Match the task to one row, here or under Skills. The more specific row wins: "wh
 | A profile, heap snapshot, trace, or log already captured | Trace forensics | `trace-forensics` |
 | New behavior | Feature | `feature` |
 | Same behavior, better structure | Refactoring | `refactoring` |
+| "Is this any good?", a critic's read of the code, the screen, or both | Adversarial review | `adversarial-review` |
 | A design or behavior fork an experiment can settle | Prototype | `prototype` |
 | A migration that must look pixel-identical | Visual parity | `visual-parity` |
 | Whether a skill or prompt change makes agents do better | Eval | `eval` |
@@ -112,7 +113,9 @@ Some tasks go to a skill, not a playbook:
 | A screen or flow looks off, or "run the critic and fix what it flags" | **polish** |
 | "Tear this apart", a risky change before it ships | **interrogate** |
 | Strip the comments from a diff | **no-comments** |
+| What a repo should add at each layer of the pyramid, before work starts in it | **pyramid-audit** |
 | A mistake agents keep repeating in this repo | **correct** |
+| Agent-facing prose a check could replace | **no-prose** |
 | Rebuild recent context across sessions | **recall** |
 | "What did I miss?" in this session | **ketchup** |
 | Learn the user's working style | **personalize** |
