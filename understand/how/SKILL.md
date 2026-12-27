@@ -13,6 +13,6 @@ Explore the codebase to answer "how does X work?". If the scope is ambiguous, st
 
 1. Spawn one subagent (`Agent`, `subagent_type: "Explore"`) that explores and explains in one pass. Give it the user's question and this brief:
 
-   > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model, well enough to start working in it confidently. Cite files as path:line. Do not edit files.
+   > Explore the codebase and explain this to a senior engineer unfamiliar with the area, well enough that they could start working in it confidently. Cite files as path:line. Do not edit files.
 
 2. Present its output. Light edits for clarity or context from the conversation are fine. Do not rewrite it.

@@ -1,6 +1,6 @@
 ---
 name: prove-it
-description: "Proves a code change works on the real app: builds and launches it, drives each changed behavior the way a user would, then has a fresh adversary try to break it. Returns PASS, PARTIAL, or FAIL with evidence, and keeps a per-app feature map of how to run and reach everything. Use after any significant code change before calling it done, and for /prove-it, 'test it', 'make sure it works', 'does it actually work'. Not for review without running the app (interrogate) or a one-line config tweak a single command settles."
+description: "Proves a code change works on the real app: builds and launches it, drives each changed behavior the way a user would, then has a fresh adversary try to break it. Returns PASS, PARTIAL, or FAIL. Use after any significant code change before calling it done, and for /prove-it, 'test it', 'make sure it works', 'does it actually work'. Not for review without running the app (interrogate) or a one-line config tweak a single command settles."
 argument-hint: "[what changed, or blank for the current diff]"
 read-only: false
 ---
@@ -28,7 +28,7 @@ From the diff and the request, list each claim you will make ("saving a draft ke
 
 ## 3. Launch and smoke
 
-Build and start from a clean state using the recipe: `preview_start` when `.claude/launch.json` has an entry for it, otherwise a background `Bash` command. A failed build is FAIL. Before testing the change, confirm the basic path works, so you don't blame the change for an app that was already broken.
+Build and start from a clean state using the recipe: `preview_start` when `.claude/launch.json` has an entry for it, otherwise a background `Bash` command. A failed build is FAIL. Before testing the change, confirm the basic path works.
 
 ## 4. Drive the happy path
 
@@ -48,7 +48,7 @@ Rerun each failure it reports yourself. A failure that reproduces counts, and yo
 - **PARTIAL**: something blocked a check (sign-in, an outside service, a native dialog the tools can't see). Name what wasn't covered.
 - **FAIL**: any claim failed, or any adversary failure reproduced.
 
-Record it: `node ~/.claude/skills/mstack/scripts/hooks.mjs verdict PASS`, or `PARTIAL` or `FAIL`. After a code change with no verdict recorded, a hook stops the turn from ending, once.
+Record it: `node ~/.claude/skills/mstack/scripts/hooks.mjs verdict PASS`, or `PARTIAL` or `FAIL`.
 
 ## 7. Update the map and clean up
 

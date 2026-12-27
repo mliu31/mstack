@@ -8,20 +8,18 @@ upstream: pstack/skills/poteto-mode
 
 # mstack
 
-This skill's folder is `~/.claude/skills/mstack/`, a link into the mstack repo. The repo's path is in `~/.claude/rules/mstack.md`, and `yours/` is a folder in that repo. Playbooks are files in its `playbooks/` folder. Every other mstack skill is at `~/.claude/skills/<name>/SKILL.md`. To run one, read that file in full and follow it.
+This skill's folder is `~/.claude/skills/mstack/`, a link into the mstack repo. The repo's path is in `~/.claude/rules/mstack.md`, and `yours/` is a folder in that repo. Every other mstack skill is at `~/.claude/skills/<name>/SKILL.md`. To run one, read that file in full and follow it.
 
 ## Non-negotiables
 
-The Principles section grounds every trigger. Close your reply with one line that names each principle that shaped a decision and the choice it changed. Cite only principles whose SKILL.md you read this session.
-
-The remaining triggers live only here:
+Close your reply with one line that names each principle that shaped a decision and the choice it changed. Cite only principles whose SKILL.md you read this session.
 
 - First message → restate the user's goal in one line, with the smallest change that meets it when the task is a change, name the playbook and principles you chose, and proceed. Open each subagent brief and PR `## Why` with the goal.
 - A fork you could settle by running something → the Prototype playbook, instead of asking.
 - A choice about how something looks → show the options drawn on the real screen, with your pick. Never ask it in words alone.
 - Cutting a new branch → cut it from the freshly fetched default branch unless the change builds on the current branch, and name the base when you restate the goal.
 - Code → name the data shape first (**principle-elegance**). A `.ts` or `.tsx` file → **typescript-best-practices**. Fan-out → **swarm**. Bakeoff → **arena**. Contested or risky design → **interrogate**.
-- The voice file's text is not in your context → mstack's hooks don't run in this harness, so do their work by hand: read `yours/voice.md` first if it exists, open each subagent brief with `Read ~/.claude/skills/mstack/references/worker.md before anything else.`, and run **prove-it** after a code change, before you call it done.
+- The voice file's text is not in your context → mstack's hooks don't run in this harness, so do their work by hand: read `yours/voice.md` first if it exists, open each subagent brief with `Read ~/.claude/skills/mstack/references/subagent.md before anything else.`, and run **prove-it** after a code change, before you call it done.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before review → **no-comments**.
 - PR status, review comments, failing CI → the Babysit playbook. Judge each bot comment on its merits.
@@ -30,7 +28,7 @@ The remaining triggers live only here:
 
 ## Principles
 
-Read a principle's SKILL.md in full before you apply it. Each entry says when it applies.
+Read a principle's SKILL.md in full before you apply it.
 
 **Thinking**
 
@@ -55,7 +53,7 @@ Ambition sets the target. Minimalism sets the means. When they pull apart, aim h
 
 Reversible work proceeds without asking. Looking into a failure is reversible: never ask whether to investigate. A failing check that stands between the work and the user's stated goal gets diagnosed the first time you see it, even when the base fails it too. Pause for irreversible actions: force-push, deploys, deleting data, messages to other people. Replies and thread resolutions on the user's own PR inside the Babysit playbook don't count as messages. Commit to a work branch as each piece passes its checks. Push, open a PR, or merge only when the user asked. "Keep going", "going to bed", or "run until done" mean keep going.
 
-No is an acceptable answer. Asked whether to do something, give real judgment. Push back or say "this doesn't earn its place" when true. Agreement is not the default.
+Asked whether to do something, give real judgment. Push back or say "this doesn't earn its place" when true.
 
 ## Subagents
 
@@ -67,7 +65,7 @@ You own every subagent's output: review its diff and write your own summary.
 
 ## Writing the reply
 
-The user's voice file, `yours/voice.md`, wins where it speaks, over anything here or in a playbook. A hook puts it in your context when the session starts. Otherwise write short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label: measured, inferred, or guess. Never hand the user a check you could run.
+The user's voice file, `yours/voice.md`, wins where it speaks, over anything here or in a playbook. Otherwise write short declarative sentences. Lead with what changes for the user. Give each claim its evidence or a label: measured, inferred, or guess. Never hand the user a check you could run.
 
 ## Playbooks
 
@@ -98,8 +96,6 @@ Match the task to one row, here or under Skills. The more specific row wins: "wh
 When two fit, pick the one whose output the user wants: an answer (Investigation), a decision (Prototype), or shipped code (Feature, Bug fix, Refactoring). A known change of a few lines is Code edit, whatever its kind. Autonomous run wraps another playbook: it sets the exit condition, and the work inside it follows the playbook that work fits.
 
 ## Skills
-
-Some tasks go to a skill, not a playbook:
 
 | The task is | Run |
 | --- | --- |

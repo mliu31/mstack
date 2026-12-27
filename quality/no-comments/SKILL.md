@@ -9,7 +9,7 @@ upstream: pstack/skills/no-comments/SKILL.md, pstack/agents/comment-sicko.md
 
 # No comments
 
-A fresh subagent deletes the comments and flags the code that needed them. You fix the flags. Trust its read over yours, because you wrote the comments.
+Trust the subagent's read over yours, because you wrote the comments.
 
 ## Scope
 
@@ -17,7 +17,7 @@ The files or diff the caller names. Otherwise the branch diff from its merge bas
 
 ## Steps
 
-1. Run the repo's type check, lint, and tests once, so you know what already fails. Copy every file in scope to a new folder, `<scratchpad>/no-comments-<n>/before/`, keeping its path. The copies show what the subagent changed, apart from changes that were already uncommitted, and they are how you undo it.
+1. Run the repo's type check, lint, and tests once, so you know what already fails. Copy every file in scope to a new folder, `<scratchpad>/no-comments-<n>/before/`, keeping its path.
 2. Spawn one `Agent` with `subagent_type: "general-purpose"`. Its brief is the scope and this line, with none of its rules restated: `Read ~/.claude/skills/no-comments/comment-sicko.md before anything else and follow it.`
 3. Read its report, then `git diff --no-index <before copy> <file>` for each file. That command exits 1 when the files differ. The keep-list is in [comment-sicko.md](comment-sicko.md). Reject the run if it changed anything other than comments, touched a line outside the scope, or deleted a comment the keep-list protects. Drop a flag whose reason the code does not support, and add a flag for a surprise it deleted the comment on without flagging. Look for lint and TypeScript suppressions it missed. One whose rule guards correctness or safety becomes a flag. Before you accept a kill or a keep of an `IMPORTANT` or `do not remove` comment that it did not trace, trace the symbol or run **why** on it. An ambiguous kill stays deleted. A keep that is still ambiguous gets deleted.
 4. On a rejection, copy the before files back and run step 2 once more with a fresh subagent and the failure named. If you reject the second run too, copy the files back, report why, and stop.

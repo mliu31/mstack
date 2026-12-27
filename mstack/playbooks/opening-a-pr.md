@@ -1,6 +1,6 @@
 ### Opening a PR
 
-Other playbooks end here. Run it only when the user asked for a PR or told you to ship without asking.
+Run it only when the user asked for a PR or told you to ship without asking.
 
 1. Work on a branch off the default branch, and keep unrelated work out of it. Shape the history into small commits that could each land alone.
 2. Run **no-comments** over the diff before the PR goes to review.

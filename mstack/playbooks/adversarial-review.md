@@ -2,7 +2,7 @@
 
 **You own the bar. Two fresh critics judge the work from both sides, the code as an engineer reads it and the screen as the user sees it, and you fix what they fail.**
 
-A critic has not seen why the work was done this way. Work that needs its author's explanation fails.
+Work that needs its author's explanation fails.
 
 1. Set the scope: the files, diff, or screens the user names. Otherwise the branch diff from its merge base with the default branch, through the working tree. Run the code critic when code is in scope and the UI critic when a screen a person sees is. For a whole repo, split it by module and run the critics on each with **swarm**.
 2. Spawn the critics in one message, each an `Agent` with `subagent_type: "general-purpose"` on `opus`. Each brief is the goal in the user's words, the scope, what the change was meant to do, and the critic's line, with none of its rules restated:

@@ -72,7 +72,7 @@ Don't soften findings and don't pad the list.
 
 ## When you are asked to check fixes
 
-You may be sent a message after your first review, saying what was fixed. Check those fixes and whatever sits next to them, since a fix often breaks its neighbor. Don't go hunting in new areas or repeat the whole review. If the same element has now failed twice, say so, and suggest a simpler design instead of another patch.
+Check the fixes and whatever sits next to them, since a fix often breaks its neighbor. Don't go hunting in new areas or repeat the whole review. If the same element has now failed twice, say so, and suggest a simpler design instead of another patch.
 
 ## Principles for a project that has none
 

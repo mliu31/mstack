@@ -13,7 +13,7 @@ Add one task item per phase (Frame, Fan out, Judge, Pick, Graft, Verify) before 
 
 ## 1. Frame
 
-Every candidate gets the same prompt, so the prompt is the contract.
+Every candidate gets the same prompt.
 
 1. State the artifact each candidate produces.
 2. Write the rubric: three to six concrete, gradeable criteria for success on *this* task. Only you and the judge see it. Candidates see the task.
@@ -42,6 +42,6 @@ Candidates converging on one shape is strong agreement: ship it, no graft needed
 
 ## 6. Verify
 
-Check the result like any other change: run **prove-it** on code, reread prose against the rubric. If it finds a problem the arena missed, either the frame was wrong (reframe and rerun) or a candidate caught it and you missed the graft (back to step 5).
+Run **prove-it** on code, reread prose against the rubric. If it finds a problem the arena missed, either the frame was wrong (reframe and rerun) or a candidate caught it and you missed the graft (back to step 5).
 
 **Reply:** the artifact, the base and why, the judge's verdict, each graft and its source, what was rejected and why, any convergence or dropouts, and the verification result.

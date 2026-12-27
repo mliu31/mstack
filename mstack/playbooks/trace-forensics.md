@@ -2,7 +2,7 @@
 
 **You own the diagnosis from the artifact.**
 
-The capture already exists: a CPU profile, a heap snapshot, a trace file, a spindump, a log. It is a fixed dataset. Read it, don't rerun it. When there is a live process to instrument, use the Runtime forensics playbook.
+The capture is a fixed dataset. Read it, don't rerun it.
 
 1. Identify the format and load it with the right tool. Parse a large artifact in a subagent and keep only the reduced finding here.
 2. Turn the raw artifact into something you can query before you read it. Dump the trace or snapshot into SQLite, one row per sample, frame, or node.

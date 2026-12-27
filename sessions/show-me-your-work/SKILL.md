@@ -9,7 +9,7 @@ upstream: pstack/skills/show-me-your-work/SKILL.md
 
 # Show me your work
 
-Keep one log. Other skills that need a decision trail use this one and don't restate the format.
+Keep one log.
 
 ## The format
 

@@ -1,6 +1,6 @@
 # Review bot triage
 
-Read this when the Babysit playbook handles a thread from a review bot: Bugbot, Claude Code Review, Copilot, a security reviewer, or similar. The goal is not to ignore bots. It is to stop treating every comment as a required code change.
+The goal is not to ignore bots. It is to stop treating every comment as a required code change.
 
 ## Decision rubric
 
@@ -86,4 +86,4 @@ Each pattern has a confidence: `candidate` (one or two examples), `recurring` (s
 
 ### A test pins doc wording
 
-When a test pins prose or protocol text and the bot says the test and the doc have drifted apart, run the test on the PR head before classifying. Red confirms the claim. Green is the disproof for the dismissal. Earlier fix rounds that reword the prose are exactly how these drift.
+When a test pins prose or protocol text and the bot says the test and the doc have drifted apart, run the test on the PR head before classifying. Red confirms the claim. Green is the disproof for the dismissal.

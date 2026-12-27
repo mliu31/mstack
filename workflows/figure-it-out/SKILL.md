@@ -9,7 +9,7 @@ upstream: pstack/skills/figure-it-out/SKILL.md
 
 # Figure it out
 
-When the task matches no playbook, design a workflow. The first deliverable is the workflow itself: phases that scale rigor to the task, run the scientific method, and leave a trail the user can audit after stepping away.
+The first deliverable is the workflow itself.
 
 Open the task list with these phases.
 
@@ -44,7 +44,7 @@ Each unit is an experiment. State the hypothesis, make the smallest change, meas
 
 ## D. Keep the decision log
 
-Keep the log with **show-me-your-work**: one row per decision or attempt, added as each step lands, not at the end.
+Keep the log with **show-me-your-work**, adding each row as its step lands.
 
 ## E. Verify and hand back
 

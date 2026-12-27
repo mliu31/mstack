@@ -208,9 +208,7 @@ words or pictures.
 
 ## The canvas
 
-`canvas.js` follows the create-canvas conventions: names above pieces (click to copy), move handles
-(drag or arrows), pan by dragging empty space, Space-drag, middle-drag or two-finger scroll; zoom
-with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits, `0` resets. The view is shared by a canvas's
+The view is shared by a canvas's
 versions, moved pieces are saved per version (a new one starts from the last arranged); pieces,
 names and sizes always come from the file. `?solo=<id>` shows one piece alone. No theme switch:
 each piece carries the source's theme.

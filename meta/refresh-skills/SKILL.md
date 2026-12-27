@@ -8,7 +8,7 @@ read-only: false
 
 # Refresh skills
 
-**Find where recent sessions spent effort a better skill would have saved, then fix the skill.** You measure, fan out, and merge. **reflect** proposes and applies.
+**Find where recent sessions spent effort a better skill would have saved, then fix the skill.**
 
 The script is `~/.claude/skills/refresh-skills/scripts/sessions.py`. The mstack repo's path is in `~/.claude/rules/mstack.md`, and `yours/` is a folder in that repo.
 
@@ -45,19 +45,19 @@ Goal: find where these sessions spent effort that a better skill, playbook, or r
    - Thrash. The same failing call, reread, or approach, repeated.
    - Overkill. A heavier playbook, fan-out, or check than the task needed, or output nobody used.
    - Structure. The wrong playbook or skill chosen, one that fired late, two that overlapped, or instructions that conflicted.
-5. Confirm each quote with `--grep` before you report. Report PASS when nothing is worth changing, ISSUES, or BLOCKED. For each finding give the session id and stretch number, a quote of at most 25 words, the cost of the calls the problem took (count them and multiply by the stretch's tokens per call), one sentence on what would have made the first pass right, and the target: a named skill or playbook, the mstack router, worker.md, the voice file, a hook, or none.
+5. Confirm each quote with `--grep` before you report. Report PASS when nothing is worth changing, ISSUES, or BLOCKED. For each finding give the session id and stretch number, a quote of at most 25 words, the cost of the calls the problem took (count them and multiply by the stretch's tokens per call), one sentence on what would have made the first pass right, and the target: a named skill or playbook, the mstack router, subagent.md, the voice file, a hook, or none.
 ```
 
 ## 3. Merge
 
 Group the findings by root cause across readers. A fork and its parent count as one session. Rank each group by tokens wasted times sessions affected. Check every surviving quote and cost yourself with `digest PATH --grep TEXT`, because a reader's summary is not evidence.
 
-Then look across the groups. Several findings that no single line fixes point at mstack's structure: a row in the router's tables, two skills that should merge, a missing playbook, a rule that belongs in `worker.md` or a hook, or the repo itself: two scripts doing one job, the folder layout, the installer. Propose that one change in place of a patch per finding.
+Then look across the groups. Several findings that no single line fixes point at mstack's structure: a row in the router's tables, two skills that should merge, a missing playbook, a rule that belongs in `subagent.md` or a hook, or the repo itself: two scripts doing one job, the folder layout, the installer. Propose that one change in place of a patch per finding.
 
 ## 4. Propose and apply
 
 Run **reflect** from its step 3 with these findings. Its wide rule holds, with one addition: a single session is enough evidence when the stretch is on the `costliest stretches` line. Each proposal also states the waste it removes, in measured tokens and sessions.
 
-After **reflect**'s step 4, write the current time in ISO 8601 to `yours/refresh-skills-last-run`. Leave `reflect-last-run` alone. That file tracks **reflect**'s own wide runs.
+After **reflect**'s step 4, write the current time in ISO 8601 to `yours/refresh-skills-last-run`. Leave `reflect-last-run` alone.
 
 **Reply:** the scope with the count per harness, a table of the costliest sessions and what drove each, the proposals with evidence, what you applied, what you rejected and why, and how many sessions went unread.

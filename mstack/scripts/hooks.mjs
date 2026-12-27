@@ -43,7 +43,7 @@ export const handlers = {
 	},
 
 	SubagentStart(_input, { mstack }) {
-		const file = path.join(mstack, 'mstack', 'references', 'worker.md')
+		const file = path.join(mstack, 'mstack', 'references', 'subagent.md')
 		const rules = readIfThere(file)
 		return rules && context('SubagentStart', `The user's standing rules for every subagent, from ${file}:\n\n${rules}`)
 	},

@@ -1,6 +1,6 @@
 ### Pause safely
 
-**You own a clean stop. Leave a checkpoint a cold-start agent can resume from.** On "keep going", "going to bed, keep going", or "don't stop", do not pause.
+**You own a clean stop. Leave a checkpoint a cold-start agent can resume from.**
 
 1. **Stop at a safe boundary.** Finish the current atomic step or back out of it. Start nothing new. Stop the subagents and background tasks you started.
 2. **Take no irreversible action.** No push and no PR unless one was already out.

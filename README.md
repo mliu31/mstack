@@ -1,8 +1,8 @@
 # mstack
 
-my agent stack for claude code. it's a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://x.com/poteto): her playbooks and routing, rewritten to run natively in claude code, plus my own principles and a loop that keeps the skills improving from my real sessions.
+my agent stack for claude code. it's a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [poteto](https://x.com/poteto): her playbooks and routing, plus my own principles and a loop that keeps the skills improving from my real sessions.
 
-**ambitious ends, minimal means.** aim for the 10x result, then get there with the smallest, most correct change. every skill here pushes one of those two directions.
+**ambitious ends, minimal means.** aim for the 10x result, then get there with the smallest, most correct change.
 
 ## usage
 
@@ -12,8 +12,7 @@ type [`/mstack`](./mstack/SKILL.md) before your task, or just say "mstack, ...".
 /mstack the sidebar flickers when i resize the window. repro first, then fix and verify.
 ```
 
-mstack runs one **playbook**, shaped by a few **principles**, and calls **skills** along the way.
-playbooks are files inside the mstack skill, not skills of their own, so you reach them through `/mstack`. skills also work on their own: `/how`, `/prove-it`, `/bro`.
+playbooks only run through `/mstack`. skills also work on their own: `/how`, `/prove-it`, `/bro`.
 
 ### playbooks
 
@@ -28,7 +27,7 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [trace-forensics](./mstack/playbooks/trace-forensics.md) | a profile, heap snapshot, or trace already captured. ends in a cited diagnosis. |
 | [feature](./mstack/playbooks/feature.md) | new behavior, built from a named data shape and verified on the real app. |
 | [refactoring](./mstack/playbooks/refactoring.md) | better structure, same behavior. kept only if it's easier to read. |
-| [adversarial-review](./mstack/playbooks/adversarial-review.md) | two fresh critics, one reading [the code](./mstack/references/code-critic.md) as a picky engineer and one looking at [the screen](./mstack/references/ui-critic.md) as the user. you fix what they fail. |
+| [adversarial-review](./mstack/playbooks/adversarial-review.md) | two fresh critics, on [the code](./mstack/references/code-critic.md) and [the screen](./mstack/references/ui-critic.md). you fix what they fail. |
 | [prototype](./mstack/playbooks/prototype.md) | throwaway variants that settle a design or behavior question. |
 | [visual-parity](./mstack/playbooks/visual-parity.md) | a migration that must look pixel-identical, checked by image diff. |
 | [eval](./mstack/playbooks/eval.md) | a blinded test of whether a skill or prompt change helps. |
@@ -39,21 +38,19 @@ playbooks are files inside the mstack skill, not skills of their own, so you rea
 | [session-pickup](./mstack/playbooks/session-pickup.md) | an earlier session continued, not redone. |
 | [pause-safely](./mstack/playbooks/pause-safely.md) | stop and leave a resume note. |
 
-a hook puts [`worker.md`](./mstack/references/worker.md) at the start of every subagent, so your rules reach it.
-
 ### skills
 
 | skill                                                          | use it when                                                           | read-only |
 | -------------------------------------------------------------- | --------------------------------------------------------------------- | --------- |
-| [`/arena`](./workflows/arena/SKILL.md)                         | one attempt would get the shape wrong. parallel attempts, keeps the best, grafts in the rest. |           |
-| [`/swarm`](./workflows/swarm/SKILL.md)                         | you need broad coverage or a race. one report, gaps never count as passes. |           |
+| [`/arena`](./workflows/arena/SKILL.md)                         | one attempt would get the shape wrong. merges several attempts. |           |
+| [`/swarm`](./workflows/swarm/SKILL.md)                         | you need broad coverage or a race. |           |
 | [`/figure-it-out`](./workflows/figure-it-out/SKILL.md)         | the work is big or ambiguous and no playbook fits. plans its own phases. |           |
 | [`/prove-it`](./quality/prove-it/SKILL.md)                     | you changed code. runs the real app, then an adversary tries to break it. |           |
 | [`/interrogate`](./quality/interrogate/SKILL.md)               | you want adversaries to break a change. proven findings only.         |           |
-| [`/pyramid-audit`](./quality/pyramid-audit/SKILL.md)           | work is starting in a repo. recommends what to add at each layer of the pyramid, before any code. |           |
+| [`/pyramid-audit`](./quality/pyramid-audit/SKILL.md)           | work is starting in a repo. says what it should add first. |           |
 | [`/correct`](./quality/correct/SKILL.md)                       | agents keep making the same mistake. makes it impossible.             |           |
 | [`/no-comments`](./quality/no-comments/SKILL.md)               | a diff is about to be reviewed. a fresh reader strips the comments and you fix what they excused. |           |
-| [`/no-prose`](./quality/no-prose/SKILL.md)                     | the rules you wrote for agents keep growing. turns the checkable ones into checks and prunes the rest. |           |
+| [`/no-prose`](./quality/no-prose/SKILL.md)                     | agent rules keep growing. turns checkable ones into checks, prunes the rest. |           |
 | [`/typescript-best-practices`](./quality/typescript-best-practices/SKILL.md) | you're touching `.ts` or `.tsx`. loads on its own. | yes       |
 | [`/polish`](./design/polish/SKILL.md)                          | a screen needs to look right. fixes it on the real app until the critic passes. |           |
 | [`/extract-taste`](./design/extract-taste/SKILL.md)            | you want a style captured from a site, image, or app. by julien thibeaut. |           |
@@ -72,7 +69,7 @@ a hook puts [`worker.md`](./mstack/references/worker.md) at the start of every s
 | [`/technical-writing`](./writing/technical-writing/SKILL.md)   | you're writing docs, prs, or commit messages.                         | yes       |
 | [`/author-skill`](./meta/author-skill/SKILL.md)                | a skill is about to change. triggers on its own.                      | yes       |
 | [`/personalize`](./meta/personalize/SKILL.md)                  | you want your voice file rebuilt from how you work.                      |           |
-| [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session, or recent ones.       | yes       |
+| [`/reflect`](./meta/reflect/SKILL.md)                          | you want the skills improved from this session or recent ones, or from pstack (`--upstream`). | yes       |
 | [`/refresh-skills`](./meta/refresh-skills/SKILL.md)            | you want every harness's recent chats swept for wasted effort, and the skills fixed. |           |
 
 ### principles
@@ -93,13 +90,9 @@ a hook puts [`worker.md`](./mstack/references/worker.md) at the start of every s
 
 all principles are read-only.
 
-## meta
-
-[`/reflect`](./meta/reflect/SKILL.md) mines this conversation for skill edits (ask it to look at recent sessions to widen it), and `--upstream` checks pstack for changes worth porting. every edit goes through [`/author-skill`](./meta/author-skill/SKILL.md). read-only skills need your yes on the exact diff.
-
 ## yours
 
-`yours/` is gitignored and stays on this machine. it holds `voice.md`, how you work and how replies should sound, which [`/personalize`](./meta/personalize/SKILL.md) writes and every run reads, and one folder per repo under `repos/`: the audit [`/pyramid-audit`](./quality/pyramid-audit/SKILL.md) wrote, and the feature map [`/prove-it`](./quality/prove-it/SKILL.md) keeps, with how to start the app and the steps that prove each feature.
+`yours/` is gitignored and stays on this machine. it holds `voice.md`, how you work and how replies should sound, and a folder per repo with its audit and its feature map.
 
 ## install
 
@@ -116,7 +109,7 @@ it also registers these hooks for claude code:
 | when                                        | the hook                                                                         |
 | ------------------------------------------- | -------------------------------------------------------------------------------- |
 | a session starts                            | pulls the latest mstack for all harnesses, then puts your voice file in context. |
-| a subagent starts                           | puts `worker.md` in its context.                                                 |
+| a subagent starts                           | puts `subagent.md` in its context.                                               |
 | an edit to a `read-only: true` skill        | asks you first, showing the diff.                                                |
 | the first code edit in a repo with no audit | refuses it until `/pyramid-audit` has run.                                       |
 | a turn ends after a code edit               | holds it open once until `/prove-it` records a verdict.                          |
