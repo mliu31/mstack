@@ -3,9 +3,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { unescape } from 'node:querystring'
-import { PRIVATE_FOLDER, registrations } from './mstack/scripts/hooks.mjs'
+import { PRIVATE_FOLDER, claudeCodeRegistrations } from './mstack/scripts/hooks.mjs'
 
-// Every installed copy is found by this text, by older installers too, so it never changes.
 const HOOK_MARKER = '# mstack-update'
 const NAME_LIMIT = 64
 const DESCRIPTION_LIMIT = 1024
@@ -17,8 +16,7 @@ const MISREAD_UNQUOTED = /^[[{@`*&!|>'%#]|: | #/
 
 const UPDATE = { event: 'SessionStart', matcher: 'startup|resume', script: 'update.mjs', timeout: 30 }
 const RULES = 'mstack/scripts/hooks.mjs'
-// Codex gets the updater only: hooks.mjs reads Claude Code's event shapes and tool names.
-const CLAUDE_HOOKS = [UPDATE, ...registrations.map((registration) => ({ ...registration, script: RULES, timeout: 10 }))]
+const CLAUDE_HOOKS = [UPDATE, ...claudeCodeRegistrations.map((registration) => ({ ...registration, script: RULES, timeout: 10 }))]
 
 const thisMachine = () => ({
 	home: os.homedir(),
@@ -99,7 +97,6 @@ export function findProblems(skills, repo) {
 	]
 }
 
-// A SKILL.md's frontmatter as a reader of its raw one-line values, its text, and the body under it. Null with no frontmatter.
 function readFrontmatter(text) {
 	const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/)
 	const end = lines.indexOf('---', 1)
@@ -155,10 +152,12 @@ const INLINE_CODE = /(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/g
 const withoutFences = (markdown) => markdown.replace(FENCED_CODE, '')
 const withoutCode = (markdown) => withoutFences(markdown).replace(INLINE_CODE, '')
 
-// The file a markdown link names, or '' for one that names no file in the repo: a URL, an anchor, a path from ~ or /.
+const QUERY_OR_ANCHOR = /[?#].*$/
+const URL_OR_PATH_FROM_HOME_OR_ROOT = /^([a-z][a-z\d+.-]*:|[~/])/i
+
 function linkedFile(written) {
-	const target = written.replace(/^<(.*)>$/, '$1').replace(/[?#].*$/, '')
-	return /^([a-z][a-z\d+.-]*:|[~/])/i.test(target) ? '' : unescape(target)
+	const target = written.replace(/^<(.*)>$/, '$1').replace(QUERY_OR_ANCHOR, '')
+	return URL_OR_PATH_FROM_HOME_OR_ROOT.test(target) ? '' : unescape(target)
 }
 
 function linksIn(file) {
@@ -171,7 +170,6 @@ function linksIn(file) {
 
 const leadsNowhere = ({ target }) => !target || !fs.existsSync(target)
 
-// A rename or a deleted file leaves these behind: a relative link, or an installed path, that leads nowhere.
 function brokenReferences(dir, skills) {
 	const installed = new Map(skills.map((skill) => [path.basename(skill), skill]))
 	return filesUnder(dir)
@@ -188,14 +186,16 @@ function brokenReferences(dir, skills) {
 		})
 }
 
-// A skill that keeps playbooks routes to them from a table whose last column, File, is the file's name in backticks.
+const TABLE_WITH_LAST_COLUMN_FILE = /^\|(?:.*\|)?[ \t]*File[ \t]*\|[ \t]*\r?\n((?:\|.*\r?\n?)*)/gm
+const BACKTICKED_NAME_IN_LAST_COLUMN = /\|\s*`([^`\s|]+?)(?:\.md)?`\s*\|\s*$/gm
+
 function unlistedPlaybooks(dir) {
 	const folder = path.join(dir, 'playbooks')
 	if (!fs.existsSync(folder)) return []
 	const files = fs.readdirSync(folder).filter((name) => name.endsWith('.md')).map((name) => name.slice(0, -'.md'.length))
 	const text = withoutFences(fs.readFileSync(path.join(dir, 'SKILL.md'), 'utf8'))
-	const tables = [...text.matchAll(/^\|(?:.*\|)?[ \t]*File[ \t]*\|[ \t]*\r?\n((?:\|.*\r?\n?)*)/gm)].map((match) => match[1])
-	const rows = tables.flatMap((table) => [...table.matchAll(/\|\s*`([^`\s|]+?)(?:\.md)?`\s*\|\s*$/gm)].map((match) => match[1]))
+	const tables = [...text.matchAll(TABLE_WITH_LAST_COLUMN_FILE)].map((match) => match[1])
+	const rows = tables.flatMap((table) => [...table.matchAll(BACKTICKED_NAME_IN_LAST_COLUMN)].map((match) => match[1]))
 	return [
 		...files.filter((name) => !rows.includes(name)).map((name) => `playbooks/${name}.md has no row in SKILL.md`),
 		...rows.filter((name) => !files.includes(name)).map((name) => `SKILL.md routes to playbooks/${name}.md, which does not exist`),
@@ -207,10 +207,9 @@ function problemsInReadme(skills, repo) {
 	if (!fs.existsSync(readme)) return []
 	const links = linksIn(readme)
 	const pathInRepo = (dir) => `/${path.relative(repo, dir).replaceAll(path.sep, '/')}/SKILL.md`
-	// By the text, not the file it leads to, so that a row may link the skill's page on GitHub.
-	const isLinked = (dir) => links.some(({ written }) => `/${unescape(written)}`.includes(pathInRepo(dir)))
+	const isWrittenInALink = (dir) => links.some(({ written }) => `/${unescape(written)}`.includes(pathInRepo(dir)))
 	return [
-		...skills.filter((dir) => !isLinked(dir)).map((dir) => `${path.basename(dir)}: no row in README.md; add one that links its SKILL.md`),
+		...skills.filter((dir) => !isWrittenInALink(dir)).map((dir) => `${path.basename(dir)}: no row in README.md; add one that links its SKILL.md`),
 		...links.filter(leadsNowhere).map(({ written }) => `README.md points at ${written}, which does not exist`),
 	]
 }

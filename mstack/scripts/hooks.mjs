@@ -1,5 +1,3 @@
-// Claude Code runs this on the events in `registrations`, with the event as JSON on stdin. What a
-// handler returns is printed as the hook's JSON output. `paths` and `verdict` are for skills.
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -11,13 +9,11 @@ const VERDICTS = ['PASS', 'PARTIAL', 'FAIL']
 const SKILL_DEPTH = 3
 const PROBLEMS_SHOWN = 10
 const REPORTS_BACK = ['subagent', 'workflow']
-// Any line, not parsed frontmatter, and looser than the installer's lint: a slip in the YAML must not unlock a skill.
-const READ_ONLY = /^read-only[ \t]*:[ \t]*(["']?)true\1([ \t]+#.*)?[ \t]*$/im
-// Gitignored, and never installed: what mstack knows about this user and their repos.
+const READ_ONLY_ON_ANY_LINE = /^read-only[ \t]*:[ \t]*(["']?)true\1([ \t]+#.*)?[ \t]*$/im
 export const PRIVATE_FOLDER = 'yours'
 const MAP_FILE = 'map.json'
 
-export const registrations = [
+export const claudeCodeRegistrations = [
 	{ event: 'SessionStart' },
 	{ event: 'SubagentStart' },
 	{ event: 'PreToolUse', matcher: EDIT_TOOLS.join('|') },
@@ -86,10 +82,7 @@ export const handlers = {
 		return null
 	},
 
-	// Blocks once for each batch of code edits. Reading the batch clears it, so a second stop goes through.
 	Stop(input, place) {
-		// A subagent or workflow reports back and the turn resumes, so the check waits for it. Anything
-		// else, such as a dev server in a shell, may never end, and waiting on it would switch the check off.
 		if (input.background_tasks?.some(({ type }) => REPORTS_BACK.includes(type))) return null
 		const dirty = dirtyFile(input, place)
 		const edited = dirty && readIfThere(dirty)
@@ -119,13 +112,12 @@ function editedFile({ tool_name, tool_input }) {
 function readOnlySkill(file) {
 	let dir = path.dirname(file)
 	for (let depth = 0; depth < SKILL_DEPTH; depth++) {
-		if (READ_ONLY.test(readIfThere(path.join(dir, 'SKILL.md')) ?? '')) return path.basename(dir)
+		if (READ_ONLY_ON_ANY_LINE.test(readIfThere(path.join(dir, 'SKILL.md')) ?? '')) return path.basename(dir)
 		dir = path.dirname(dir)
 	}
 	return null
 }
 
-// The repo a code file belongs to, or null for prose, a file outside any repo, and a file git ignores.
 function codeRepo(file) {
 	if (PROSE.has(path.extname(file).toLowerCase())) return null
 	let existing = path.dirname(file)
@@ -147,7 +139,6 @@ function repoOf(dir) {
 const { GIT_DIR, GIT_WORK_TREE, ...env } = process.env
 const git = (cwd, ...args) => spawnSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
 
-// The path with its symlinks resolved, for a file that may not exist yet.
 function realPath(file) {
 	if (fs.existsSync(file)) return fs.realpathSync.native(file)
 	const dir = path.dirname(file)
@@ -161,10 +152,9 @@ function isFeatureMap(file, place) {
 	return path.basename(real) === MAP_FILE && path.dirname(path.dirname(real)) === realPath(reposFolder(place))
 }
 
-// Why this edit may not go through, or null when it may, or when the tool itself will refuse it.
 function brokenMap({ tool_name, tool_input }, file) {
 	const before = readIfThere(file)
-	const after = tool_name === 'Write' ? tool_input.content : textAfter(before ?? '', tool_input)
+	const after = tool_name === 'Write' ? tool_input.content : textIfEditApplies(before ?? '', tool_input)
 	const problems = after === null ? [] : mapProblems(before, after)
 	if (!problems.length) return null
 	const more = problems.length - PROBLEMS_SHOWN
@@ -176,14 +166,12 @@ function brokenMap({ tool_name, tool_input }, file) {
 	].join('\n')
 }
 
-// The text an Edit leaves, or null when old_string is not there. An empty one creates the file.
-function textAfter(before, { old_string, new_string, replace_all }) {
+function textIfEditApplies(before, { old_string, new_string, replace_all }) {
 	if (!before.includes(old_string)) return null
 	// A function, because replace would expand a `$&` in a plain string.
 	return replace_all ? before.replaceAll(old_string, () => new_string) : before.replace(old_string, () => new_string)
 }
 
-// A check takes a value and where it is, and returns what is wrong with it.
 const must = (be, test) => (value, at) => (test(value) ? [] : [`${at} must be ${be}`])
 const listOf = (check) => (value, at) =>
 	Array.isArray(value) ? value.flatMap((item, i) => check(item, `${at}[${i}]`)) : [`${at} must be a list`]
@@ -225,7 +213,6 @@ const featureMap = record({
 	history: listOf(historyEntry),
 })
 
-// What is wrong with replacing the map text `before`, or null, with `after`: its shape, and what it loses.
 export function mapProblems(before, after) {
 	const map = parsed(after)
 	if (map === undefined) return ['the file is not valid JSON']
@@ -258,23 +245,19 @@ function parsed(json) {
 	}
 }
 
-// Only well-formed records: a malformed one could never be kept, so holding on to it would block its repair.
 function recordsIn(map) {
-	const list = (value, check) => (Array.isArray(value) ? value.filter((item) => !check(item, '').length) : [])
+	const wellFormed = (value, check) => (Array.isArray(value) ? value.filter((item) => !check(item, '').length) : [])
 	const features = Array.isArray(map?.features) ? map.features : []
 	return {
 		names: features.map((feature) => feature?.name),
-		steps: features.flatMap((feature) => list(feature?.steps, text)),
-		retired: features.flatMap((feature) => list(feature?.retired, retiredStep)),
-		history: list(map?.history, historyEntry),
+		steps: features.flatMap((feature) => wellFormed(feature?.steps, text)),
+		retired: features.flatMap((feature) => wellFormed(feature?.retired, retiredStep)),
+		history: wellFormed(map?.history, historyEntry),
 	}
 }
 
-// The last name in the path or URL that git printed, without .git, or '' when there is none.
 const nameIn = ({ stdout }) => stdout.trim().replace(/[\\/]\.git$/, '').split(/[\\/:]/).filter(Boolean).pop()?.replace(/\.git$/, '') ?? ''
 
-// One name per repo for everything mstack keeps about it, shared by its worktrees: the name in its
-// origin URL, or its main worktree's folder, or its own folder.
 export function pathsFor(repo, place) {
 	const name =
 		nameIn(git(repo, 'remote', 'get-url', 'origin')) ||
@@ -284,7 +267,6 @@ export function pathsFor(repo, place) {
 	return { repo: name, folder, pyramid: path.join(folder, 'pyramid.md'), featureMap: path.join(folder, MAP_FILE) }
 }
 
-// Null when stdin is not a JSON object.
 function readEvent() {
 	try {
 		const event = JSON.parse(fs.readFileSync(0, 'utf8'))
@@ -294,9 +276,9 @@ function readEvent() {
 	}
 }
 
-function main([command, argument]) {
+function main([skillCommand, argument]) {
 	const place = thisMachine()
-	if (command === 'paths') {
+	if (skillCommand === 'paths') {
 		const repo = repoOf(process.cwd())
 		if (!repo) {
 			console.error('not in a git repo')
@@ -305,7 +287,7 @@ function main([command, argument]) {
 		console.log(JSON.stringify(pathsFor(repo, place), null, 2))
 		return 0
 	}
-	if (command === 'verdict') {
+	if (skillCommand === 'verdict') {
 		if (!VERDICTS.includes(argument)) {
 			console.error(`usage: node hooks.mjs verdict ${VERDICTS.join('|')}`)
 			return 2

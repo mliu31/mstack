@@ -373,8 +373,6 @@ test('a map reached through a symlink is checked', () => {
 	assert.equal(decision(guard('Write', { content: 'x' }, fs.realpathSync(path.dirname(link)) + '/mstack/yours/repos/demo/map.json')), 'deny')
 })
 
-// From here on the scripts run as Claude Code runs them: as commands, with the event on stdin.
-
 const script = (name) => path.join(import.meta.dirname, name)
 const run = (file, args, options) => spawnSync(process.execPath, [file, ...args], { encoding: 'utf8', ...options })
 
