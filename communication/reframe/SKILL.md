@@ -3,7 +3,7 @@ name: reframe
 description: "Teaches the expert words for what the user is building, borrows words from neighboring fields that solved the same problem, then rewrites their description with them. Use for /reframe, 'what is this called', 'give me the vocabulary for this', or before briefing an agent on a problem you can't name yet. Making a prompt deeper without new vocabulary is sharpen."
 argument-hint: "[what you're building, or blank for the current work]"
 disable-model-invocation: true
-read-only: true
+read-only: false
 upstream: pstack/skills/reframe/SKILL.md
 ---
 

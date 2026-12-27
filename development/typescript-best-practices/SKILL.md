@@ -2,7 +2,7 @@
 name: typescript-best-practices
 description: "TypeScript type-safety rules: discriminated unions, branded types, no 'as' casts, unknown over any, types derived from schemas, exhaustive switches, validation at the boundary. Use when writing, editing, refactoring, or reviewing any .ts or .tsx file, even for a small change. Not for plain JavaScript files or for tsconfig and build setup."
 paths: ["**/*.ts", "**/*.tsx"]
-read-only: true
+read-only: false
 upstream: pstack/skills/typescript-best-practices/SKILL.md, pstack/skills/typescript-best-practices/references/patterns.md
 ---
 

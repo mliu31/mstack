@@ -2,7 +2,7 @@
 name: sharpen
 description: "Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
 disable-model-invocation: true
-read-only: true
+read-only: false
 upstream: pstack/skills/sharpen/SKILL.md
 ---
 

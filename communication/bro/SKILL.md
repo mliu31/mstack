@@ -2,7 +2,7 @@
 name: bro
 description: Restate the last message in plain human language, with no jargon. Use for /bro.
 disable-model-invocation: true
-read-only: true
+read-only: false
 upstream: pstack/skills/bro/SKILL.md
 ---
 
