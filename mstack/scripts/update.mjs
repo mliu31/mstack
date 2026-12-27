@@ -3,7 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 
-const repo = import.meta.dirname
+const repo = path.resolve(import.meta.dirname, '../..')
 
 const env = {
 	...process.env,

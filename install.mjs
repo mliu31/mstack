@@ -14,7 +14,7 @@ const CONTINUED_DESCRIPTION = /^description:.*\n\s*[ \t]\S/m
 const QUOTED = /^("|'([^']|'')*'$)/
 const MISREAD_UNQUOTED = /^[[{@`*&!|>'%#]|: | #/
 
-const UPDATE = { event: 'SessionStart', matcher: 'startup|resume', script: 'update.mjs', timeout: 30 }
+const UPDATE = { event: 'SessionStart', matcher: 'startup|resume', script: 'mstack/scripts/update.mjs', timeout: 30 }
 const RULES = 'mstack/scripts/hooks.mjs'
 const CLAUDE_HOOKS = [UPDATE, ...claudeCodeRegistrations.map((registration) => ({ ...registration, script: RULES, timeout: 10 }))]
 
