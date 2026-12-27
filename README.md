@@ -106,7 +106,13 @@ all principles are read-only.
 & "$HOME\mstack\install.ps1"
 ```
 
-links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. rerun after adding, renaming, or removing a skill, or editing an agent. `-Uninstall` undoes it.
+on a mac or linux:
+
+```bash
+bash ~/mstack/install.sh
+```
+
+links every skill into `~/.claude/skills/`, live, and copies the agents into `~/.claude/agents/`. rerun after adding, renaming, or removing a skill, or editing an agent. `-Uninstall` (`--uninstall` on a mac) undoes it.
 
 ## license
 
